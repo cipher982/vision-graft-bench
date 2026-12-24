@@ -1,0 +1,156 @@
+# Cold-start adversarial audit
+
+**Recommendation: BLOCK public release at this commit.** The central experimental result survives scrutiny, but the report contains material numerical errors, the advertised offline reproduction command fails in a clean environment, and several conclusions exceed the evidence.
+
+**Commit:** `84b670843d09bdc7b8f26e6c18201ba270f33a20`  
+**Confidence:** High on numerical findings and reproduction failures. Moderate on causal interpretation.  
+**Workspace:** Read-only throughout. Final `git status --short` was clean.
+
+## 1. Numerical integrity
+
+I loaded all 808 result JSONs and recomputed the four headline tables in memory using the repository's statistical functions, bypassing their unnecessary heavyweight imports.
+
+### Results that survive
+
+| Endpoint | Recomputed | Assessment |
+|---|---:|---|
+| Bridge parameter count | 3,852,960 | Correct |
+| val-147 nominal transfer | 80.5298% | Correct |
+| Matched − deranged | +0.4757, p=0.00001 | Correct |
+| Worst-case abort imputation | +0.4734 [0.3982, 0.5495] | Correct |
+| ModelView − raw962 | +0.0814, p=0.00618 | Correct |
+| Kicked transfer | 59.4806% | Correct |
+| Graft live − replay | +0.2923, p=0.00001 | Correct |
+| Delayed Native − Base | +0.2442, p=0.00010 | Correct |
+| A2 − Base kick | +0.188386 [0.095977, 0.285800], p=0.00015 | Correct |
+| A1 − Base kick | +0.144185, p=0.00047 | Correct |
+| A2 − A1 kick | +0.044201 [−0.005089, 0.100702], p=0.1010 | Correct |
+| Six kick variants | All six reported gains, CIs and p-values | Correct |
+
+The four adjudication bundle hashes match. The vendored OpenPilot digest matches `0fb40682…`. All 36 val-147 shards match the pinned execution snapshot and recorded result hashes. All 316 shard summaries carrying result digests verified. Another 52 historical shards lack those digests.
+
+The 962-scene canonical training hash matches `d0bdf152…`, with zero UUID overlap across the seven protected sets. All six A1/A2 training records show the expected parameter count, matched initial checkpoints and zero simulator-training flags.
+
+### Material discrepancies
+
+| Priority | Location | Finding and required correction |
+|---|---|---|
+| **P0** | `docs/REPORT.md:52` | Blind rank-one editing reaches **46.43% of Native, 3.11×**, versus the claimed **79.9%, 5.4×**. Its nominal MAE worsens on all three seeds. See `results/mechanistic_probes/phase_a2_followup_amp_and_blind_r1.json:13–40`. |
+| **P0** | `docs/REPORT.md:77–79` | A0 offline results are **13.62%, +0.00042, −0.19955**, versus reported 9.2%, −0.0010, −0.190. A2_lswft is **101.33%, +0.04904, +0.25414**, versus 86.2%, +0.0309, +0.167. See `results/step2_offline_assay_all5.json:202–213,625–636`. I found no committed B1 offline assay supporting its displayed triplet. |
+| **P0** | `docs/REPORT.md:25` | Native live − replay CI is **[0.4702, 0.6313]**, versus published [0.4748, 0.6258]. The mean and p-value agree. |
+| **P0** | `docs/REPORT.md:28,42,70–75`; `README.md:17–19`; `scripts/reproduce_all_tables.py:156,185,272` | Sign inconsistency. Nominal ratio minus kicked ratio is **+21.05 pp [10.60, 31.24]**. The script prepends a literal minus sign. The same error affects +19.48, +34.58, +16.01 and +7.54 pp. |
+| **P1** | `docs/REPORT.md:60` | Training waveform list incorrectly includes `rect`. `yaw_twins.py:254–267` samples `ramp_hold_return`, `kinematic_pulse` and `half_sine`. |
+| **P1** | `docs/REPORT.md:84` | The 15–4 pass tally counts **scene-seed pairs**. Aggregating pass counts by unique scene gives 9 wins, 3 losses, 48 ties. Label the unit explicitly. |
+
+### Figure 7 sign audit
+
+**The steering sign is correct.** `generate_cure_figures.py:271–273,305–308` agrees with `homotopy_driver.py:181–185,1607` and the M26 analysis convention.
+
+All three recorded signs match the independently calculated signs `−1, −1, +1`. A2's signed steering over 0.2–0.8 seconds averages approximately `−0.204, +0.233, +0.262 m/s²` respectively. Replay remains zero.
+
+Two presentation corrections remain.
+
+- `README.md:40` calls Scene 2's recovery immediate. The first threshold crossing occurs at **0.6 seconds**.
+- `generate_cure_figures.py:234–249` computes synchronized lateral displacement. M26 uses progress-invariant distance to the nominal polyline. Distinguish those measurements in the caption.
+
+## 2. Strongest hostile-reviewer critiques
+
+### Part 1 — val-147
+
+**The strongest part of the experiment.** The sealed scene-level result establishes substantial closed-loop visual transfer and a recovery deficit.
+
+The remaining objections are credible but manageable.
+
+- Deranged video establishes scene dependence. It cannot isolate which visual information drives successful control.
+- ModelView changes projection, camera count and learned checkpoints simultaneously. The report already acknowledges this.
+- The bootstrap conditions on three trained checkpoints. It quantifies scene uncertainty without fully capturing training-seed uncertainty.
+- Claim 2's preregistration requests side-by-side safety outcomes. Add the pooled ModelView versus raw962 off-road counts **26 versus 34** and at-fault collision counts **33 versus 53**, each across 441 scene-seed evaluations. See `docs/prereg/prereg_20261221_val147_10hz_final_exam.md:77–79`.
+
+The single simulator abort is adequately bounded.
+
+### Part 2 — Jacobian orthogonality
+
+**The root-cause language is unjustified.**
+
+There are two different mechanistic measurement protocols.
+
+- `scripts/analyze_mechanistic_probes.py:331–343` selects responsive scenes using Native outcomes and infers the sign from Native's subsequent response.
+- `scripts/eval_offline_recovery_assay.py:634–664` uses recorded physical kick signs and a speed-based inclusion rule.
+
+The former produces mean cosine **+0.00144** and 2× response **−0.1634**. The latter produces **−0.00038** and **−0.1851**. The report combines these protocols without explaining the change.
+
+More fundamentally, `analyze_mechanistic_probes.py:745–763` computes a signed mean cosine over the entire 147,456-dimensional history. Cancellation can produce a near-zero mean. The statistic alone does not establish per-example orthogonality or newest-frame causality.
+
+The Native first-order Jacobian prediction is only **0.0912 m/s²** against an observed **0.2683 m/s²**. Nonlinear effects are substantial.
+
+The ridge probe also chooses its regularization using the same cross-validation predictions used for reporting (`analyze_mechanistic_probes.py:219–226`). Its strongest result uses paired three-frame difference features, requiring a counterfactual nominal reference.
+
+**Fix:** Describe readout misalignment as a supported mechanistic hypothesis. Report per-scene cosine distributions, absolute alignment, Taylor residuals, nested cross-validation and a consistent physical-sign cohort.
+
+### Part 3 — Yaw-Twins and attribution
+
+The A2 score improvement is convincing on dev-60. The causal attribution is incomplete.
+
+`train_scaled_bridge.py:571–602,1296–1324` shows that A2 changes multiple losses simultaneously. These include temporal weighting, dynamics matching, action penalties, intermediate supervision and paired differences.
+
+Consequently, A2 versus A1 estimates the combined training-recipe effect. The 76.54% attribution is a descriptive ratio of observed improvements.
+
+The missing control is a three-seed **Yaw-Twins + `L_swft_v2` + zero differential loss** arm. Complete the factorial comparison before claiming an isolated differential-loss effect.
+
+Other qualifications matter.
+
+- Nominal A2 improvement has CI **[−0.0272, +0.0809]**. Absence of nominal harm requires a defined noninferiority margin.
+- A2 onset excess is **+1.46 ticks [0.40, 2.65]**. Its interval crosses the two-tick target.
+- A2 counter-steering is **72.9% [45.3%, 92.2%]** of Native. Its interval crosses the 70% target.
+- The A2 versus A1 superiority gate explicitly evaluates false in `results/summary_step3_a2_3seed_dev60.json:2017`.
+
+### Part 4 — Publishing before vault-147
+
+**Publishing an exploratory engineering record is defensible after corrections. Publishing a confirmed generalization result is premature.**
+
+The preregistration requires pooled three-seed improvements on at least five of six conditions (`docs/prereg/prereg_20261223_step3_a2_3seed_and_ood_battery.md:43–52`).
+
+Only three conditions have complete three-seed evidence. The common s7 comparison wins four of six. The reported six-of-six mixes those estimands.
+
+The committed evaluator explicitly records `ood_3seed_6cond_complete: false` at `results/summary_step3_a2_3seed_dev60.json:2384–2385`.
+
+Using dev-60 for candidate selection, promotion and evaluation introduces selection optimism. Vault-147 is the remaining independent confirmation opportunity.
+
+## 3. First-principles readability
+
+`README.md:7–22` presents conclusions before giving readers the measurement framework.
+
+Add a short introductory section defining:
+
+1. The simulator score, pass criterion and rollout horizon.
+2. Native, matched, deranged, live and blind replay conditions.
+3. The physical kick, including its speed floor and alternating direction.
+4. The ratio of scene-mean scores and its paired bootstrap.
+5. Counter-steering onset, nonresponder censoring and the M26 composite.
+6. Why `z`, `Δz` and the policy gradient `g` matter.
+
+Replace **ROOT CAUSE**, **CURED**, **ATTRIBUTED** and **GENERALIZES** with conclusions that identify the tested population and uncertainty.
+
+The pending prior-art section at `docs/REPORT.md:100–102` also makes the document visibly unfinished.
+
+## 4. Public-repository reproducibility
+
+| Priority | Problem | Fix |
+|---|---|---|
+| **P0** | `README.md:53–56` advertises NumPy-only reproduction. Import resolution fails with `ModuleNotFoundError: cv2`. `reproduce_all_tables.py:29–30` transitively imports `homotopy_driver.py:58–60` and Torch-dependent analysis modules. | Extract the pure NumPy statistical functions into a dependency-light module. Test the exact documented command in a clean environment. |
+| **P0** | `reproduce_all_tables.py:138–143,233–238,257–273,308` checks selected point estimates, copies telemetry and verdicts, then announces comprehensive verification. | Validate every published CI, p-value and derived statistic. Explicitly distinguish recomputation from archived-summary checks. |
+| **P1** | `analyze_step3_dev60.py:340,539–544,887–888` can overwrite the canonical summary without the optional telemetry dumps or A1 inputs. | Require explicit output destinations for partial runs and prevent overwriting complete evidence. |
+| **P1** | `homotopy_driver.py:46–48` and `train_scaled_bridge.py:1152,1176` contain private machine paths. | Document external artifacts, dependencies, installation and configurable paths. |
+| **P1** | No root license, dependency lockfile or complete public training-cache reconstruction procedure. | Add licensing and third-party notices, pinned environments and a reproducibility matrix covering each evidence tier. |
+
+The raw `.pt` telemetry and model weights were unavailable for independent replay. I verified score-level results, recorded provenance and archived telemetry summaries. Full driver execution, training reproduction and raw Jacobian regeneration remain unverified.
+
+## 5. Exact next action
+
+**Keep vault-147 sealed.** First correct the numerical discrepancies and make the documented offline command pass in a clean environment. Then regenerate the report directly from validated machine-readable statistics.
+
+Complete the missing three-seed `t47`, `t69` and `large` comparisons before adjudicating the original promotion rule. Freeze the subsequent vault protocol before opening that split.
+
+The underlying experiment is worth preserving. Its strongest defensible conclusion today is that a double-frozen bridge achieves substantial sealed nominal transfer, exhibits a measurable recovery deficit, and benefits substantially from offline yaw augmentation on the development benchmark.
+
+**AUDIT_VERDICT: BLOCK**

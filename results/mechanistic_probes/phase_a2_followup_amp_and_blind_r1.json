@@ -1,0 +1,43 @@
+{
+  "schema": "vision_graft_bench.phase_a2_followup.v2",
+  "n_moving_scenes": 38,
+  "native_amp_control": {
+    "0.5x": 0.109741468203107,
+    "1.0x": 0.2682561066467315,
+    "1.5x": 0.27448994122249515,
+    "2.0x": 0.20818881278759555,
+    "3.0x": 0.027587260441290902
+  },
+  "blind_cv_rank1_edit": {
+    "s7": {
+      "native_early_da": 0.2682561066467315,
+      "graft_base_early_da": 0.0337404998288931,
+      "graft_blind_cv_rank1_early_da": 0.11604975654719103,
+      "boost_factor": 3.4394794723169397,
+      "frac_of_native_base": 0.12577719199259915,
+      "frac_of_native_edited": 0.4326080699442113,
+      "nominal_mae_base": 0.08015880733728409,
+      "nominal_mae_edited": 0.09785424023866654
+    },
+    "s42": {
+      "native_early_da": 0.2682561066467315,
+      "graft_base_early_da": 0.05611793218658453,
+      "graft_blind_cv_rank1_early_da": 0.13570182975136527,
+      "boost_factor": 2.418154491155787,
+      "frac_of_native_base": 0.20919535770526432,
+      "frac_of_native_edited": 0.5058666937639262,
+      "nominal_mae_base": 0.07770977914333344,
+      "nominal_mae_edited": 0.08644985854625702
+    },
+    "s1337": {
+      "native_early_da": 0.2682561066467315,
+      "graft_base_early_da": 0.03047830022650918,
+      "graft_blind_cv_rank1_early_da": 0.1219010698351715,
+      "boost_factor": 3.9996019767908626,
+      "frac_of_native_base": 0.11361642650933679,
+      "frac_of_native_edited": 0.4544204840626571,
+      "nominal_mae_base": 0.08197783678770065,
+      "nominal_mae_edited": 0.09592111259698868
+    }
+  }
+}

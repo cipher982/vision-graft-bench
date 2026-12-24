@@ -1,0 +1,13 @@
+**PASS.** No blocking bugs found in the locked batch at `1906540`.
+
+- **Split hygiene:** Independently verified 962 unique training UUIDs, zero overlap with all seven protected splits and internal validation, and all four manifest hashes.
+- **Control A:** Exact scene filtering, matched training budgets and post-indexing scene checks are in place.
+- **Control B:** Identical warm starts and independent sampling RNG preserve minibatch parity. PointPolicy supervision retains a gradient path to the bridge.
+- **Evaluation:** The Round 3 stale-score blocker is fixed. Failed reruns invalidate prior results before publishing replacement metadata.
+- **Baselines:** No evidence that a trivial baseline beats the graft. Archived matched versus deranged scores are 0.5707 versus 0.0824.
+
+**Confidence:** High for the inspected code and manifests. Gate 2 records 12 passing tests. Actual cached tensors, donor banks, checkpoint contents and GPU execution remain unverified.
+
+**Next action:** Run the pinned s7 matched and deranged evaluations. Apply the preregistered replication kill rule before launching Wave A.
+
+No files modified.

@@ -1,0 +1,13 @@
+VERDICT: PASS
+
+**High confidence.** Both Round 10 blockers are resolved at `cbaf38e6fc833dbf0c94eaf8ab1e719551501b35`.
+
+- **Coupled comparisons:** Both missing measurements are emitted. The validator recomputes all three registered pairs across both populations through `_compare_dump_arms` and requires strict equality. `scripts/analyze_kick_recovery.py:2165–2168`, `scripts/analyze_m26_10hz_3seed.py:803–825`
+- **Conditioning:** Fresh Native membership derives directly from authenticated Boolean rollout flags. The complete reconstructed audit must match. `scripts/analyze_m26_10hz_3seed.py:635–656,920–938`
+- **Gate 2:** Independently recomputed code, manifest and snapshot digests match. All 14 recorded test names match the source. New negative regressions cover both prior blockers. `results/gate2_cpu_invariants.json:3–53`, `experiments/vision_bridge_bench/tests/test_homotopy_invariants.py:3538–3591`
+- **Split integrity:** Independently confirmed 962 training scenes, 60 development scenes, 48 locked conditioning scenes and zero training or sealed-exam overlaps. `scripts/run_gate2_cpu_invariants.py:203–255`
+- **Launch and statistics:** The 12-arm matrix, checkpoint pins, dual-phase cadence guards, paired statistical tests and adjudication thresholds match preregistration. `scripts/run_m26_10hz_dev60.sh:80–104`, `scripts/eval_cube_alpasim.py:199–205,433–475`, `scripts/analyze_kick_recovery.py:1036–1047,1386–1417,1499–1649,1734–1809`
+
+**Unverified:** Fresh pytest execution, remote runtime state and realized GPU cadence. No files modified, GPU jobs launched or SSH connections made.
+
+**Next action:** Proceed with the standard GPU-Host resource preflight, then launch `bash scripts/run_m26_10hz_dev60.sh`.

@@ -1,0 +1,179 @@
+{
+  "schema": "vision_graft_bench.step2_a2lswft_dev60.v1",
+  "split": "dev_60",
+  "cadence": "dual_phase",
+  "ckpt_name": "step2_A2lswft_yawtwins_lswft_diff_s7_4k_final.pt",
+  "ckpt_sha256": "62cefff314ab1aaa70da364ae69deabc833038aaf6139fa7ca55ab3a4d57cbb9",
+  "summary_all60": {
+    "A2lswft_s7_nom": {
+      "n": 60,
+      "mean_score": 0.5160164166539587,
+      "full_count": 27,
+      "pass_count": 36,
+      "caf_count": 5,
+      "off_count": 3,
+      "lcor_count": 16,
+      "mean_progress": 0.7086430074373192
+    },
+    "A2lswft_s7_kick": {
+      "n": 60,
+      "mean_score": 0.40814853707457277,
+      "full_count": 22,
+      "pass_count": 30,
+      "caf_count": 8,
+      "off_count": 5,
+      "lcor_count": 17,
+      "mean_progress": 0.6113608357872202
+    }
+  },
+  "summary_pass48": {
+    "A2lswft_s7_nom": {
+      "n": 48,
+      "mean_score": 0.6450205208174484,
+      "full_count": 27,
+      "pass_count": 36,
+      "caf_count": 3,
+      "off_count": 2,
+      "lcor_count": 7,
+      "mean_progress": 0.7576790488158883
+    },
+    "A2lswft_s7_kick": {
+      "n": 48,
+      "mean_score": 0.5101856713432159,
+      "full_count": 22,
+      "pass_count": 30,
+      "caf_count": 4,
+      "off_count": 4,
+      "lcor_count": 10,
+      "mean_progress": 0.667225826693989
+    }
+  },
+  "paired_comparisons_all60": {
+    "A2lswft_vs_base_nom": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": -0.07098280547289759,
+        "ci95_lo": -0.15520113879108727,
+        "ci95_hi": 0.0026926623468614677,
+        "p_signflip_perm": 0.06955930440695593,
+        "boot_frac_le_zero": 0.9713,
+        "boot_frac_ge_zero": 0.0287
+      },
+      "full_mcnemar": {
+        "wins": 2,
+        "losses": 6,
+        "p": 0.2890625
+      },
+      "pass_mcnemar": {
+        "wins": 1,
+        "losses": 6,
+        "p": 0.125
+      }
+    },
+    "A2lswft_vs_base_kick": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.14116601550618404,
+        "ci95_lo": 0.0031016664527757517,
+        "ci95_hi": 0.2782158341400713,
+        "p_signflip_perm": 0.04964950350496495,
+        "boot_frac_le_zero": 0.0231,
+        "boot_frac_ge_zero": 0.9769
+      },
+      "full_mcnemar": {
+        "wins": 12,
+        "losses": 5,
+        "p": 0.143463134765625
+      },
+      "pass_mcnemar": {
+        "wins": 14,
+        "losses": 6,
+        "p": 0.11531829833984375
+      }
+    },
+    "A2lswft_vs_A0_kick": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.15678259208097614,
+        "ci95_lo": 0.03418704307053601,
+        "ci95_hi": 0.28053963178112296,
+        "p_signflip_perm": 0.017499825001749982,
+        "boot_frac_le_zero": 0.0059,
+        "boot_frac_ge_zero": 0.9941
+      },
+      "full_mcnemar": {
+        "wins": 12,
+        "losses": 3,
+        "p": 0.03515625
+      },
+      "pass_mcnemar": {
+        "wins": 14,
+        "losses": 5,
+        "p": 0.063568115234375
+      }
+    },
+    "A2lswft_vs_A1_kick": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.02507149413875711,
+        "ci95_lo": -0.08711297586771231,
+        "ci95_hi": 0.14094313417658924,
+        "p_signflip_perm": 0.7618723812761873,
+        "boot_frac_le_zero": 0.3413,
+        "boot_frac_ge_zero": 0.6587
+      },
+      "full_mcnemar": {
+        "wins": 6,
+        "losses": 5,
+        "p": 1.0
+      },
+      "pass_mcnemar": {
+        "wins": 7,
+        "losses": 6,
+        "p": 1.0
+      }
+    },
+    "A2_vs_A2lswft_nom": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.00892865671967483,
+        "ci95_lo": -0.06605478178756351,
+        "ci95_hi": 0.08727705146873721,
+        "p_signflip_perm": 0.7193428065719343,
+        "boot_frac_le_zero": 0.4054,
+        "boot_frac_ge_zero": 0.5947
+      },
+      "full_mcnemar": {
+        "wins": 3,
+        "losses": 1,
+        "p": 0.625
+      },
+      "pass_mcnemar": {
+        "wins": 3,
+        "losses": 2,
+        "p": 1.0
+      }
+    },
+    "A2_vs_A2lswft_kick": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.023317246801758545,
+        "ci95_lo": -0.07388429655209308,
+        "ci95_hi": 0.12135482153517521,
+        "p_signflip_perm": 0.5394446055539445,
+        "boot_frac_le_zero": 0.3088,
+        "boot_frac_ge_zero": 0.6912
+      },
+      "full_mcnemar": {
+        "wins": 4,
+        "losses": 3,
+        "p": 1.0
+      },
+      "pass_mcnemar": {
+        "wins": 6,
+        "losses": 4,
+        "p": 0.75390625
+      }
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "schema": "vision_graft_bench.gate2.v1",
+  "code_sha256": "8b5d2af83bdec5d9622ae59abf729af7da0d5dd0bb35654861f3f6125335d576",
+  "manifests_sha256": "241a1d62eb48d1e77c08e91537d17f373fbf41293281765663ed5a595b3938f8",
+  "snapshot_sha256": "be4ec614203106dd5371440b48aca76ac7768c2d4cf0219020495b49a5d6da3a",
+  "third_party_sha256": "7fd7aec0df3838fcefa61aeab719869c3a899d22f0000bf1198aea8cfc9b48ea",
+  "openpilot_code_sha256": "0fb40682c8a73d881aee96179d02ca835666013a244825c4f415734a6c9cb088",
+  "manifest_sha256": {
+    "mv962_train_scenes_canonical": "d0bdf152477a302a92a5abeee6cf92e1400787d13582baf6c71ff64e714b1a18",
+    "mv962_train_scenes_file": "1c7b6a71c0f8e02087cb95001cac904f1f6b4ee678141ff379f86fc6d4050806",
+    "native_dev60_pass48_canonical": "c3c5057bee301c3eb838ea4947d5510c5950c4a1758cf08ef66991f646625316",
+    "native_dev60_pass48_file": "77646e2ade40359f1d9aa169a057d06c17d31749a19d72e8753d6daa74f78d24",
+    "nurec_splits_v1": "5bab344f0438dfa4a8ac642741217e358600f64cda3278950a6cd69b0b62f8d6",
+    "nurec_curated_train_decision_v2": "c8b071fff68bac248349699632ab6351f097258d89fff0cad794fc1b9e2d30ed"
+  },
+  "protected_split_counts": {
+    "decision_v2": 345,
+    "dev_60_rem": 40,
+    "dev_sel": 20,
+    "m0_20": 20,
+    "val": 147,
+    "val_247": 36,
+    "vault": 147
+  },
+  "mv962_uuid_overlaps": {
+    "decision_v2": 0,
+    "dev_60_rem": 0,
+    "dev_sel": 0,
+    "m0_20": 0,
+    "val": 0,
+    "val_247": 0,
+    "vault": 0,
+    "internal_val_5": 0,
+    "val_247_explicit": 0
+  },
+  "pytest_returncode": 0,
+  "runner_python_optimize": 0,
+  "pytest_python_optimize": 0,
+  "zero_assert_guard_files": [
+    "experiments/vision_bridge_bench/split_guard.py",
+    "experiments/vision_bridge_bench/canonical_encoders.py",
+    "experiments/vision_bridge_bench/homotopy_driver.py",
+    "experiments/vision_bridge_bench/train_scaled_bridge.py",
+    "scripts/aggregate_results.py",
+    "scripts/analyze_kick_recovery.py",
+    "scripts/analyze_m26_10hz_3seed.py",
+    "scripts/analyze_m3_val147_10hz.py",
+    "scripts/analyze_mechanistic_probes.py",
+    "scripts/analyze_phase_a2_followup.py",
+    "scripts/analyze_step0a_kick_duration.py",
+    "scripts/analyze_step3_dev60.py",
+    "scripts/eval_cube_alpasim.py",
+    "scripts/eval_offline_recovery_assay.py",
+    "scripts/launch_colab_wave.py",
+    "scripts/launch_step2_colab.py",
+    "scripts/launch_step3_seeds_colab.py",
+    "scripts/reproduce_all_tables.py",
+    "scripts/run_gate2_cpu_invariants.py",
+    "scripts/verify_yaw_twin_teacher_gate.py"
+  ],
+  "pytest_tests_executed": 18,
+  "pytest_test_names": [
+    "test_blend_latent_endpoints_and_norm_preservation",
+    "test_bridges_no_batchnorm_and_bit_exact_checkpoint_reload",
+    "test_camera_timestamp_sync_fail_closed",
+    "test_delayed_native_positive_control_and_sim_error_summary_invariants",
+    "test_frame_causality_and_frozen_intermediates_grad_flow",
+    "test_gate2_exact_962_manifest_filter_and_warmstart_parity",
+    "test_gate3_blocker_regressions_short_record_deranged_uuid_and_rollout_match",
+    "test_kick_pulse_and_warmup_and_branch_k_zero_init",
+    "test_milestone25_replay_pp_modes_and_signflip_invariants",
+    "test_milestone26_proper_10hz_dual_phase_and_robust_gates",
+    "test_milestone3_val147_final_exam_guards_and_adjudication",
+    "test_phase2_yaw_twins_and_paired_diff_loss_invariants",
+    "test_qa1_canonical_split_phase_parity_and_budget_guards",
+    "test_split_guard_strict_disjointness_and_manifest",
+    "test_step3_multiseed_launcher_invariants",
+    "test_tripwire_native_provider_fails_closed",
+    "test_unified_encoder_streaming_invariance_and_offline_parity",
+    "test_wild_novel_bridges_causality_zero_init_and_exam_guard"
+  ],
+  "pytest_summary": [
+    "======================== 18 passed in 239.35s (0:03:59) ========================"
+  ],
+  "archived_closed_loop_anchors": {
+    "native_springbok_dev60": {
+      "n": 60,
+      "mean_score": 0.7268,
+      "full_count": 41,
+      "pass_count": 48
+    },
+    "mv962_s42_16k_match_dev60": {
+      "n": 60,
+      "mean_score": 0.570718,
+      "full_count": 28,
+      "pass_count": 39
+    },
+    "mv962_s42_16k_deranged_dev60": {
+      "n": 60,
+      "mean_score": 0.082376,
+      "full_count": 0,
+      "pass_count": 11
+    },
+    "mv962_pp_s42_8k_match_dev60": {
+      "n": 60,
+      "mean_score": 0.616821,
+      "full_count": 32,
+      "pass_count": 41
+    },
+    "mv962_pp_s42_8k_deranged_dev60": {
+      "n": 60,
+      "mean_score": 0.091268,
+      "full_count": 2,
+      "pass_count": 14
+    },
+    "s1200_s42_16k_match_dev60": {
+      "n": 60,
+      "mean_score": 0.492182,
+      "full_count": 26,
+      "pass_count": 34
+    },
+    "s1200_s42_16k_deranged_dev60rem": {
+      "n": 40,
+      "mean_score": 0.1056,
+      "full_count": 3,
+      "pass_count": 8
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "vision_graft_bench.step3_ood_small_s7_dev60.v1",
+  "split": "dev_60",
+  "cadence": "dual_phase",
+  "kick_spec": "t0=30,dur=8,dlat=0.75,alt_sign=1",
+  "code_sha256": "021dd0dcbce6cf7240942ae7bb3c337dc57b82e08e0335a63289c71eb45883f6",
+  "summary_all60": {
+    "base_s7": {
+      "n": 60,
+      "mean_score": 0.540478086224989,
+      "full_count": 30,
+      "pass_count": 38,
+      "caf_count": 5,
+      "off_count": 5,
+      "lcor_count": 13,
+      "mean_progress": 0.6651894708090539
+    },
+    "A2_s7": {
+      "n": 60,
+      "mean_score": 0.5218603320647992,
+      "full_count": 29,
+      "pass_count": 36,
+      "caf_count": 8,
+      "off_count": 4,
+      "lcor_count": 12,
+      "mean_progress": 0.6765061265109173
+    }
+  },
+  "summary_pass48": {
+    "base_s7": {
+      "n": 48,
+      "mean_score": 0.6547642744479031,
+      "full_count": 29,
+      "pass_count": 37,
+      "caf_count": 3,
+      "off_count": 3,
+      "lcor_count": 5,
+      "mean_progress": 0.7096030230022653
+    },
+    "A2_s7": {
+      "n": 48,
+      "mean_score": 0.6314920817476657,
+      "full_count": 28,
+      "pass_count": 35,
+      "caf_count": 6,
+      "off_count": 3,
+      "lcor_count": 4,
+      "mean_progress": 0.7279461915007065
+    }
+  },
+  "paired_all60": {
+    "A2_s7_vs_base_s7": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": -0.018617754160189993,
+        "ci95_lo": -0.10613595923916701,
+        "ci95_hi": 0.06728952737122895,
+        "p_signflip_perm": 0.6634733652663474,
+        "boot_frac_le_zero": 0.6678,
+        "boot_frac_ge_zero": 0.3322
+      },
+      "full_mcnemar": {
+        "wins": 4,
+        "losses": 5,
+        "p": 1.0
+      },
+      "pass_mcnemar": {
+        "wins": 3,
+        "losses": 5,
+        "p": 0.7265625
+      }
+    }
+  },
+  "paired_pass48": {
+    "A2_s7_vs_base_s7": {
+      "n": 48,
+      "score_boot": {
+        "mean_diff": -0.023272192700237504,
+        "ci95_lo": -0.1330185983663363,
+        "ci95_hi": 0.08581553597833955,
+        "p_signflip_perm": 0.6630933690663093,
+        "boot_frac_le_zero": 0.6586,
+        "boot_frac_ge_zero": 0.3414
+      },
+      "full_mcnemar": {
+        "wins": 4,
+        "losses": 5,
+        "p": 1.0
+      },
+      "pass_mcnemar": {
+        "wins": 3,
+        "losses": 5,
+        "p": 0.7265625
+      }
+    }
+  }
+}

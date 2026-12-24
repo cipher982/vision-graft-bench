@@ -1,0 +1,16 @@
+**PASS for pre-compute Gate 3** at `811c69a97ccbc44a3105f1f6476c766d5ec74ab6`. I found no material blocking defect in the registered execution paths.
+
+| Area | Finding |
+|---|---|
+| Split isolation | Gate 2 records zero UUID overlap across all protected splits. Training and evaluation guards enforce separation. |
+| KickPulse provenance and replay | Pinned model hashes, shared runtime identity, nominal-source binding, exact replay actions, kick delivery and timestamp checks are enforced. |
+| Recovery adjudication | Both populations, Native sanity gate, coupled recovery, sustained convergence and registered verdict thresholds are implemented. |
+| Wave C | Frozen policies, additive loss decomposition, dedicated CPU minibatch RNG, strict parent loading and 16 pinned input hashes are implemented. |
+
+**Verification:** Gate 2 reports 13 passing tests. My independent CPU-only check confirmed all 10 generated Wave C training commands select the correct seed, parent SHA, loss mode, weight and 8,000-step budget.
+
+**Confidence:** High for the reviewed code paths. I did not independently rerun pytest, inspect remote model bytes or verify live simulator behavior.
+
+**Next action:** Proceed with registered compute. Capture nominal graft features using `--dump-ext 1`, retain distinct dump directories, and enforce the `+0.030` three-seed promotion threshold before evaluating the geometric and summary ablations.
+
+No files changed. No GPU or Colab jobs launched.

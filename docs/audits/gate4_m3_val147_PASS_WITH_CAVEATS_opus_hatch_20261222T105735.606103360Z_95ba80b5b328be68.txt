@@ -1,0 +1,128 @@
+# Gate 4 audit: sealed val-147 10 Hz exam at `9d05e08`
+
+**Recommendation:** accept the exam results, with caveats. Every headline number reproduces and all three pre-registered verdicts hold. Before you cite the amendment, correct one false factual statement in it. Limit the Control A and recovery claims as set out below.
+
+## 1. Integrity
+
+| Check | Result |
+|---|---|
+| Diff `79bdff8..9d05e08` | 78 files added, 4 modified: three `scripts/` files and `gate2_cpu_invariants.json`. `experiments/`, `manifests/` and the prereg are unchanged. |
+| Raw shards | 72 JSONs added in `d6a6284`, unchanged in `9d05e08` |
+| Completeness | 18 arms, 36 shards, 147 unique scenes per arm, 2,646 rollouts. Shards split 74/73 as registered. |
+| Split | SHA `a49188bd…` matches. No overlap with the 962 training clips, dev, m0_20, vault or decision_v2. |
+| Result hashes | 36/36 `results-summary.json` files match `run_meta.json` |
+| Score logic | All 2,645 non-error scores and pass flags match my recomputation from the sub-metrics |
+| Reruns | None seen. Local driver logs show 2,646 sessions, matching the rollout IDs one to one. These logs are **not committed**. |
+
+**Digests, uniform across all 36 shards:**
+- **Code:** `4827ce52…`
+- **Manifests:** `241a1d62…`
+- **Execution snapshot:** `1a02344a…`
+- **OpenPilot:** `0fb40682…`
+- **Policy, ONNX and slices:** all match the prereg.
+
+All six graft checkpoints match their pins, and all six deranged shards carry bank SHA `8aeb004b…`. I recomputed the code, manifests and snapshot digests from git at both commits. The post-patch snapshot is `56f733d4…`, as disclosed. The bundle hashes match, and rerunning the committed summary function on the raw shards reproduced every section it generates exactly.
+
+## 2. Verified results
+
+All intervals are 95% CIs. A p-value of 1e-5 is the test's floor.
+
+### Claim 1: `CLAIM1_PASS`
+
+| Quantity | Value |
+|---|---|
+| Native | 0.7998 |
+| ModelView matched | 0.6441 ± 0.0140 (seed SD) |
+| ModelView deranged | 0.1684 ± 0.0080 (seed SD) |
+| Matched minus deranged | **+0.4757** [+0.4003, +0.5526], p = 1e-5 |
+| Ratio to Native | **80.5%** [74.0%, 87.1%] |
+| Error scene imputed as 1.0 | +0.4734 [+0.3982, +0.5495], p = 1e-5 |
+| Error scene dropped | +0.4721 [+0.3976, +0.5491], p = 1e-5 |
+
+The 1/2,646 simulator error cannot change this verdict. It affects no input to Claim 2 or Claim 3.
+
+### Claim 2: `CLAIM2_PASS`
+
+- **Result:** ModelView 0.6441 vs raw962 0.5627 ± 0.0432, a difference of **+0.0814** [+0.0246, +0.1394], p = 0.00618.
+- **By seed:**
+  - s7: +0.0266, p = 0.456, not significant
+  - s42: +0.1139, p = 0.0022
+  - s1337: +0.1037, p = 0.0062
+- **Resampling seeds as well as scenes (my post-hoc check):** [+0.006, +0.157]. The sign holds, but only narrowly.
+- **The +0.050 bar applies to the point estimate.** The CI does not show the true effect exceeds +0.050.
+- **Mean counts per seed:** offroad 8.67 vs 11.33, at-fault collisions 11.0 vs 17.67. For s7, collisions are tied at 12.
+
+### Claim 3: `CADENCE_MATCHED_10HZ_NOMINAL_VS_PERTURBATION_RECOVERY_GAP`
+
+| Quantity | All scenes (n=147) | Native nominal-pass (n=124) |
+|---|---|---|
+| Nominal ratio | 80.5% [74.0, 87.1] | 79.1% [72.5, 85.3] |
+| Kicked ratio | 59.5% [50.2, 69.3] | 59.3% [49.8, 69.3] |
+| **Ratio drop** | **21.0 pp [10.6, 31.2]** | **19.8 pp [9.3, 29.8]** |
+| Graft live minus replay | +0.2923 [+0.2267, +0.3593], p = 1e-5 | +0.3357 [+0.2619, +0.4122], p = 1e-5 |
+| Counter-steer ratio* | 49.9% [26.0, 70.3] | 59.1% [35.9, 79.0] |
+| Response delay vs Native* | +4.09 ticks [3.05, 5.15] | +3.60 ticks [2.58, 4.72] |
+
+- Native sanity passes for all seeds: live minus replay is +0.5515, p = 1e-5.
+- The drop is positive for every seed: 20.5, 26.3 and 16.4 pp for s7, s42 and s1337.
+- The regime cutoffs (nominal at least 75%, kicked below 65%) are met by point estimates. Both CIs cross their cutoffs.
+
+**The coupled recovery proof fails for all three seeds (0/3 pass, all `BORDERLINE`).** It needs a gain of at least 0.150 and p < 0.01 in both populations.
+
+| Seed* | All: gain, p | Nominal-pass: gain, p |
+|---|---|---|
+| s7 | 0.1318, 0.088 | 0.1562, 0.071 |
+| s42 | 0.1074, 0.228 | 0.1273, 0.196 |
+| s1337 | 0.1333, 0.161 | 0.1580, 0.116 |
+
+The strict return-to-path version is also unsupported, with p > 0.999 for every seed. My own implementation with a different random seed gave matching coupled gains and closely matching p-values.
+
+*Starred quantities depend on per-scene steering summaries in the bundle. I could not re-derive those from the raw telemetry, which is not on this host.
+
+## 3. Patch assessment
+
+**No statistical, provenance or blinding defect that changes a verdict.**
+- **Scoring:** the patch keeps AlpaSim's own score of 0.0 and leaves thresholds, seeds and estimators unchanged.
+- **Error handling:** I tested six synthetic cases. It accepts only a consistent error record and rejects a nonzero score, `passed=true`, a mismatched reason, partial metrics, or missing metrics without an error.
+- **Blinding:** this was an outcome-aware, post-unblinding fix, not a blinded one. The raw commit preceding the patch, plus the worst-case bound, contain that risk.
+
+## 4. Defects
+
+1. **False statement in the amendment (medium, no numeric effect).** It says seeds s42 and s1337 drove `652 m` / `649 m` on the error scene with `offroad = 1.0`.
+   - The raw shards show **`offroad = 0.0`, `left_corridor_laterally = 1.0`**, with evaluator distances of 133.9 m and 133.6 m.
+   - The longer distances may come from the full wizard log, but the offroad statement is wrong. Both scores are still 0.0.
+2. **Literal prereg deviation (low, disclosed).** The prereg requires the shard snapshot to be the Gate 2 approved one. Shards match the original approval, not the regenerated Gate 2 file.
+3. **Overridable pin (low).** `--execution-snapshot-sha` can be changed on the command line. The published bundle used the correct value.
+4. **No regression test for the new error path (low).** The 15/15 Gate 2 pass does not name or cover it.
+5. **Reduced denominator (low).** Safety counts and progress for deranged s7 cover 146 scenes, not 147.
+6. **Mean curvature does not support recovery (reporting caveat).** The pooled graft mean is −0.00050, p = 0.596. Only the sign test is positive (122 vs 19 scenes). Report both.
+
+## 5. Claims
+
+**Allowed**
+- "On sealed val-147 at 10 Hz, the three-seed frozen V-JEPA 2 graft scored 0.644, 80.5% of Native, and beat the same checkpoints on mismatched video by +0.476."
+- "The complete ModelView single-camera pipeline beat the raw wide+tele pipeline by +0.081 on average over three seeds; one seed's difference was not significant."
+- "Relative performance fell from 80.5% of Native to 59.5% under the registered kick, a 21.0 pp drop."
+- "Live vision improved kicked scores over replay by +0.292, but no seed passed the coupled recovery proof."
+
+**Disallowed**
+- **Camera geometry or canonicalization alone caused the Claim 2 gain.** Control A also changes camera count (`use_tele` 0 vs 1), field of view, projection and tele input, and each pipeline has its own trained checkpoints.
+- "ModelView wins on every seed" as a significant result, or "the gain is proven to exceed 0.05."
+- Any general safety claim.
+- "Proven", "robust" or "Native-level" recovery, return to path, or any per-seed recovery PASS.
+- Any specific mechanism for the recovery gap, or "10 Hz removes all confounds."
+- "Zero simulator errors", "no post-exam code changes", or "analysis fully blinded."
+- Generalization to vault, real roads, other kicks or other encoders.
+
+## 6. Confidence and what I could not check
+
+Confidence is high on scores, statistics and committed provenance, and moderate on steering and latency.
+
+Not verified:
+- Raw telemetry dumps and their digests, weight files, and the donor bank contents
+- `alpasim_wizard.log`, including the claimed root cause, 35.92 m/s speed and 516.64 m distance
+- The Gate 2 pytest run, which I did not repeat
+
+## GATE4_VERDICT: PASS_WITH_CAVEATS
+
+**Next action:** in `docs/post_exam_adjudication_amendment_20261222.md`, change the s42/s1337 text to `left_corridor_laterally = 1.0`, `offroad = 0.0`, and label where the 652/649 m distances come from. Then publish using only the allowed wording. No rerun or re-adjudication is needed. I changed no repository files.

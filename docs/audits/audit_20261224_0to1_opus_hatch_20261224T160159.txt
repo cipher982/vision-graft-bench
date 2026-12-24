@@ -1,0 +1,108 @@
+**Do not publish as is.** The closed-loop scores are real and reproduce. The write-up, though, has report numbers that disagree with the committed JSONs, a reproduction command that crashes, an omitted contrary result, and a misdescribed kick. All of this can be fixed by editing; no new experiments are needed, and `vault-147` can stay reserved.
+
+I audited `84b6708` read-only, and the worktree is still clean. I ran the reproduction script, recomputed extra contrasts from the raw shards, and compared the main report claims with the JSONs.
+
+## What holds up
+- With `opencv-python-headless` and `torch` added, `reproduce_all_tables.py` exits 0. Every closed-loop mean, CI and p-value it prints matches the docs.
+- The val-147 telemetry I checked matches: counter-steer 49.92%, latency +4.09 ticks, 122/141 sign test, all three seeds `BORDERLINE`.
+- The 3,852,960 parameter count matches the training JSONs. The audit manifest lists 436 twin drives.
+- **The cure is not just a seed-selection effect.** Dropping `s7`, the seed used to pick A2, gives +0.200 [+0.105, +0.302], p = 0.00007.
+
+## 1. Clarity and causal story
+- **The kick is misdescribed.** `KickPulse` adds curvature to the driving command (`homotopy_driver.py:200-213`); it does not push the car sideways.
+  - On the 12-scene Step 0A subset, Native had about 3.3° of yaw but only 0.30 m of lateral offset 0.8 s after onset.
+  - Training twins cover up to 5° of yaw, so the test is mostly the same kind of heading error seen in training.
+  - "Yaw transfers to physical lateral displacement" (`README.md:21`) is therefore overstated.
+- **"Root cause" is too strong.**
+  - Native's own cosine is only +0.024, and `README.md:18` omits that.
+  - A small `dz·g` largely restates "the steering response is small".
+  - The gradient is exact, but the decomposition is not. The first-order term explains 0.091 of Native's 0.268 response, about 34%.
+  - At 1.0-1.6 s the graft's cosine is higher than Native's (0.039-0.046 vs 0.033), yet it steers less.
+  - Native also weakens at 2x scaling (0.262 to 0.189), so that test leaves the linear range.
+- **Undefined or overloaded terms:** "cure", "strict M26 proof", "deranged", "ticks", "Nat", and `dev-60` as both tuning and test set. The ratio drop is printed as `-21.05 pp` with a positive CI (`REPORT.md:28`).
+
+## 2. Numbers that do not reconcile
+
+| Location | Published | Committed evidence |
+|---|---|---|
+| `REPORT.md:52` blind rank-1 edit | 5.4x, 79.9% of Native | 2.4-4.0x per seed, **43-51%** (mean about 46%); nominal error also worsens |
+| `REPORT.md:78` A2_lswft offline | 86.2% / +0.0309 / +0.167 | **101.3% / +0.0490 / +0.254** |
+| `REPORT.md:77` A0 offline | 9.2% / -0.0010 / -0.190 | **13.6% / +0.0004 / -0.200** |
+| `REPORT.md:79` B1 offline | 102.7% / +0.0445 / +0.228 | No committed assay found. The Step 2 prereg (line 22) also says B1 would never be scored on these clips, because it trained on them |
+| `REPORT.md:60` twin waveforms | "including `rect`" | `ramp_hold_return`, `kinematic_pulse`, `half_sine` (`yaw_twins.py:251`) |
+| `README.md:56` command | Runs with numpy only | Crashes on `cv2`, then `torch` |
+
+- "Every table reproduces from raw JSON" (`README.md:53`) is false. M26 telemetry is read from a summary, because the raw dumps are not committed.
+- The script never compares CIs or p-values with published values. `-34.58 pp` and `3/3 seeds` are hardcoded print text (`reproduce_all_tables.py:270,272`).
+- Fig. 3 shows -0.163 for 2x scaling where the text says -0.185. These come from two different estimators, and the docs do not say so.
+
+## 3. Methodology and confounds
+- **An unfavorable pre-registered result is missing.** Step 0A returned `H_LAG`: graft onset stayed at 5 ticks vs Native's 3 for every kick duration. The report omits it under a heading that says lag was ruled out (`REPORT.md:39`).
+- **"6/6 positive" depends on which conditions got more seeds.**
+  - On `s7` the result was 4/6.
+  - Only the two negative conditions, small and short, were then extended to three seeds, and both flipped positive. `t47`, `t69` and `large` stayed single-seed.
+  - `s7` is still negative on both flipped conditions.
+  - Only half-sine and `t69` survive Holm correction.
+  - The committed checklist still says 4 positive and `ood_3seed_6cond_complete: false`. The pre-registered pooled 3-seed criterion was not met.
+- **"Held-out" is weak.** Onsets 30, 47 and 69 and durations 4, 8 and 12 all fall inside the training sampler's ranges (`yaw_twins.py:249-257`).
+- **A1 vs A2 changes two things:** the differential loss and the base loss (`L_swft` to `L_swft_v2`).
+  - The cleaner contrast, A2_lswft minus A1 on `s7`, is +0.025 on kicks (p = 0.76) and -0.062 on nominal. "Confirms diff loss helps" (`REPORT.md:78`) is unsupported.
+  - The Step 3B rule failed, so its registered wording applies: the loss is "optional for closed-loop score".
+  - The 1-tick latency gain has no CI. Median responder latency is 5 ticks for both arms.
+  - The `15-4` record pools the same scenes across seeds, so those are not independent wins.
+- **Simulator comparators are single-seed, with different budgets and recipes.**
+  - A2 vs B1 on kicks is +0.091 (p = 0.13), with nominal -0.059.
+  - A2 vs Sim-DAgger on kicks is +0.098 (p = 0.048, uncorrected).
+  - B1 and Sim-DAgger counter-steer more (94.6% and 90.3% of Native, vs 72.9% for A2). The DAgger figure is left blank at `REPORT.md:80`.
+- **Uncertainty is missing next to the pass marks:**
+  - A2 ratio drop: [-4.0, +19.5] pp.
+  - A2 counter-steer: [45%, 92%].
+  - A2 latency excess: [+0.40, +2.65] ticks, which crosses the 2.0 target.
+  - "Without hurting nominal" was never tested as non-inferiority. The CI is [-0.027, +0.081], and `s7` fell by 0.062.
+- **Leakage:** I found no train/eval overlap. The real weakness is reuse of `dev-60` for diagnosis, thresholds, selection and confirmation. Its baseline gap (34.6 pp) is also larger than val-147's (21.1 pp), so expect a smaller gain on `vault-147`.
+
+## 4. Publication readiness
+- **Vault status:** say near the top that the cure is a development-set result and that val-147 tested only the uncured Base model.
+- **Pre-registration:** the registrations are self-dated in a local git repo, with no independent timestamp.
+- **Audit trail:** `84b6708` removed the failed audit rounds, but `README.md:48` presents the archive without saying so.
+- **Legal and privacy:** there is no `LICENSE` file. 145 tracked files contain personal home paths, and a private bucket name and your commit email are also exposed.
+
+## 5. Prior art
+`REPORT.md:102` is a placeholder. The repo's own review already names close work, and the amendment required citing Argus. I did not check any of these citations live.
+- **Encoder replacement with a frozen driving head:** Argus (https://arxiv.org/abs/2611.37876), TerraTransfer (https://arxiv.org/abs/2606.17386).
+- **Contrary evidence on frozen V-JEPA 2:** ScaleDrive (https://arxiv.org/abs/2611.02853).
+- **Recovery from synthetic view shifts and rotations:** ALVINN, PilotNet (https://arxiv.org/abs/1604.07316), ChauffeurNet (https://arxiv.org/abs/1812.03079). Yaw-Twins must not read as a new idea.
+- **Response matching:** Sobolev training (https://arxiv.org/abs/1706.04859) and Jacobian matching (https://arxiv.org/abs/1803.00443).
+
+The defensible contribution is the specific combination and its controlled measurement.
+
+**AUDIT_VERDICT: BLOCK**
+
+This becomes PASS_WITH_CAVEATS once the P0 items are fixed.
+
+**P0, before publishing**
+1. Correct or remove the unsupported numbers: `docs/REPORT.md:52,60,77,78,79`.
+2. Fix the command at `README.md:56` and `docs/licenses_and_reproducibility.md:21`, or remove the heavy import chain at `scripts/reproduce_all_tables.py:29-30`. Narrow the claims at `README.md:53` and `docs/REPORT.md:3`.
+3. Report Step 0A `H_LAG` and retitle the section: `docs/REPORT.md:39-42`.
+4. Replace "6/6" and "GENERALIZES" with the seed-extension history, the Holm result and the unmet criterion: `README.md:21`, `docs/REPORT.md:87-98`, and the Fig. 6 panel C title.
+5. Describe the kick as a curvature-command pulse: `README.md:17,21`, `docs/REPORT.md:89`.
+6. Attribute A2's extra gain to "`L_swft_v2` plus differential loss", unresolved: `README.md:20`, `docs/REPORT.md:74-84`.
+7. Write the prior-art section: `docs/REPORT.md:100-102`.
+8. Add a `LICENSE`, clean up paths, the bucket name and email history, and disclose the removed audits: `README.md:48`.
+
+**P1, strongly recommended**
+1. Change "CURED" to "improved on `dev-60`" and "ROOT CAUSE" to "leading mechanistic account": `README.md:18-19`, `docs/REPORT.md:37,46`.
+2. Give Native's +0.024 cosine and the 34% first-order figure: `README.md:18`, `docs/REPORT.md:48-51`.
+3. Add the missing CIs and the DAgger counter-steer value: `README.md:19`, `docs/REPORT.md:75,80`.
+4. Remove "exceeds" for the comparators: `docs/REPORT.md:85`.
+
+**P2, polish**
+1. Add a glossary and one plain-English paragraph explaining the kick and the score.
+2. Fix the ratio-drop sign: `docs/REPORT.md:28`.
+3. Label the two estimators behind Fig. 3 and the text.
+
+**Confidence:** high on the numeric mismatches and closed-loop scores; medium on the mechanism critique.
+
+**Not verified:** raw telemetry dumps, checkpoints, training runs, the CPU test suite, `homotopy_bridge.py` beyond a keyword search, and whether `vault-147` was ever opened outside this repo.
+
+**Next action:** fix P0 items 1-8, then rerun the documented command from a clean clone.

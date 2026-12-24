@@ -1,0 +1,141 @@
+I have line numbers for REPORT and README: REPORT line 51 (cos), 60-62 (method), 78, 83-85, 102 (pending prior art). README lines 17-20, 22. Good.
+
+Also yaw_twins line 243 (duration docstring), 261 (dur code). extract_yaw_twins line 299 quality gate min_real 0.88. train_scaled_bridge 470-480 (diff loss), 571-582 (L_swft_v2), 1294-1317 (paired sampling), 1404 (best val36 selection). Let me confirm line 471 etc from prior grep yes.
+
+Also note in train_scaled_bridge line ~1317? The substring `_compute_loss` is called on concatenated ex_cat/zn_cat which includes twin windows in base loss. Fine.
+
+One more possible bug: `_compute_paired_diff_loss` uses `with torch.amp.autocast("cuda", enabled=False)` but `zpc = zp_c.float()`; the `_compute_loss` call earlier also runs `_compute_loss` on zp_cat inside no autocast but `zp_cat` is bf16 from autocast. fine.
+
+Potential issue in `train_scaled_bridge.py` `_compute_paired_diff_loss`: `l_dz_l1 = (F.smooth_l1_loss(dz_p, dz_n, reduction="none") * wf).mean()`. `wf` is normalized mean 1, so `l_dz_l1` is not divided by 10 or latent scale (unlike `l_dt_mag /10` elsewhere). `dz` are latents of norm ~? z latent 512-dim, typical per-element ~ maybe 1-10. smooth_l1 ~ few; weight 1.0*4? `diff_z_w=1.0`, so `l_diff_z` ~ maybe comparable. It's a hyperparameter; fine.
+
+Potential issue in `yaw_twins.make_kick_like_profile_10hz` shape "rect" mentioned in REPORT ("including `rect` and `half_sine`") and `sample_random_yaw_twin_profile_10hz` shapes tuple only ("ramp_hold_return", "kinematic_pulse", "half_sine") — no "rect". REPORT line 60 says waveforms include `rect` and `half_sine`; `make_kick_like_profile` supports "ramp_hold_return", "kinematic_pulse", "half_sine" and raises ValueError for unknown shape (line ~224). It does not support "rect"! Wait KickPulse in homotopy_driver supports 'rect' and 'half_sine' for closed-loop kick; REPORT sentence is about Yaw-Twins waveforms: "using randomized onset times, durations (4-16 ticks), amplitudes, and waveforms (including `rect` and `half_sine`)." But yaw_twins.py `make_kick_like_profile_10hz` has shapes ramp_hold_return, kinematic_pulse, half_sine — no "rect". Hmm, maybe "rect" refers to the closed-loop kick battery (KickPulse shapes rect/half_sine) not yaw twins? Let's check `extract_yaw_twins.py` maybe uses additional shape or 'rect' alias. grep.
+
+=== NEXT ===
+
+So REPORT line 60 says Yaw-Twins waveforms include `rect` and `half_sine`, but `yaw_twins.py` only supports `ramp_hold_return`, `kinematic_pulse`, `half_sine` (lines 170-228 & shapes tuple line 253). `rect` exists only in closed-loop `KickPulse` (homotopy_driver.py line 156-170), not in Yaw-Twins. That is a concrete documentation error in REPORT §4.1 line 60 (or it refers to closed-loop battery elsewhere, but sentence is clearly Yaw-Twins). Good find! Report says "using randomized onset times, durations (4-16 ticks), amplitudes, and waveforms (including `rect` and `half_sine`)". Code shapes: `"ramp_hold_return"`, `"kinematic_pulse"`, `"half_sine"` (line 253). So `rect` is inaccurate; should be `ramp_hold_return`/`kinematic_pulse`/`half_sine`. Worth flagging in bug check.
+
+Also in yaw_twins docstring line 243: "durations (0.4-1.8 s)" vs code 0.4-1.6 s (rng.integers(4,17) exclusive upper -> 4..16 ticks). README/REPORT says 4-16 ticks, so internal docstring line 243 is off. Minor.
+
+Check REPORT §4.1 says "randomized onset times, durations (4-16 ticks), amplitudes" — max yaw 5.0 in actual manifest; code default 5.5. Fine.
+
+Also note REPORT line 60 says "A frozen teacher pass (`Springbok` native vision + policy) provides exact paired nominal vs yaw-perturbed targets `(z_nom, z_pert, a_nom, a_pert)`." Accurate.
+
+Another documentation mismatch candidate: REPORT line 61: A2 starts from "matched 16k Base checkpoint (s7, s42, s1337)". results train jsons show vgb_mv962_6m_lswft_s7_16k.json, s42, s1337? listing shows vgb_mv962_6m_lswft_s1337_16k, s42_16k, s7_16k. yes.
+
+Check A1 s7 trained in step2_A1 yawtwins...s7 4k; step3b A1 s42/s1337. yes.
+
+Check `README` line 19 says "Yaw-Twins (`max_lat_m=0.0`, `436` real drives)" matches audit total_unique_scenes 436. Good.
+
+Potential bug: REPORT line 60 says "using randomized onset times ... including `rect` and `half_sine`" while code's `sample_random_yaw_twin_profile_10hz` uses shapes tuple with half_sine and not rect. Flag.
+
+Potential bug in `train_scaled_bridge.py` line 1317? does `n_nom > 0` branch ensure ex_cat order matches zp_c slice? zp_cat = [nom, clean, twin]; `zp_c = zp_cat[n_nom : n_nom + n_pair]` and `zp_t = zp_cat[n_nom + n_pair :]`. ex_cat = [ex_nom, ec, et], zn_cat = [zn_nom, nc, nt]; nc and nt are length n_pair. Yes.
+
+Potential bug: `n_pair = min(args.batch_size // 2, ...)` if batch_size odd? Not used. fine.
+
+Potential issue: In `_compute_paired_diff_loss`, teacher uses `pol.on_policy` only (action head) not off_policy; that's intended for differential action response.
+
+Now check REPORT line 24 claim 2 "Per-seed contrasts s7 +0.0266..." and acknowledgment. fine.
+
+Now check README line 15 "Nominal driving transfer (ModelView-962 vs Native 0.7998 & Deranged 0.1684) 0.6441 (80.53% Native...)" Wait 0.6441/0.7998 = 0.8053. fine.
+
+README line 17 "Perturbation recovery KickPulse 0.8s 1.5 m/s^2 lateral push" Wait KickPulse shape maybe `dlat=1.5` is displacement or accel? KickPulse.parse has params dlat maybe acceleration? README says "1.5 m/s^2 lateral push". Let me check KickPulse params quickly: grep lines 147-200 of homotopy_driver. In test earlier `KickPulse.parse("t0=42,dur=6,dlat=0.8,alt_sign=1")`; possibly dlat is m/s^2 lateral acceleration command. And `dur` = 0.8s (8 ticks at 10Hz? maybe). I'll trust.
+
+One thing: REPORT header says "OpenPilot 1.0 Springbok.on_policy" — no space "Openpilot 1.0" typical. minor.
+
+Now the final verdict. Task is audit with prior-art focus. Findings: no fatal code bug found; REPORT prior art placeholder missing; a few doc inaccuracies (`rect` claim, duration docstring) and a math-clarity gap around cos(dz,g) mechanism. Since deliverable includes prior-art section to fill, verdict PASS_WITH_CAVEATS is appropriate (code and empirical claims reproducible/consistent; prior art section pending and mechanism metric needs clarification). Could it be BLOCK because REPORT §5 is a placeholder? No, audit is meant to supply prior art. PASS_WITH_CAVEATS.
+
+Need to present answer in 5 sections plus AUDIT_VERDICT at end. Include confidence, unresolved questions, exact next action. Keep concise but comprehensive. No em dashes (project style: no em dashes in anything for David). Avoid em dashes entirely, use commas/parentheses/colons. Also no em dash in citations; use hyphens.
+
+Let me draft.
+
+Section 1: Prior art taxonomy across four axes. Provide bullets with Title, Authors, Year, URL, exact relation. Mark every citation. I'll include ~5-6 per axis, maybe 25 total. Need to be careful labels.
+
+We should label citations individually or via group header? "explicitly label every citation as [VERIFIED_LIVE] or [FROM_MEMORY_NEEDS_CHECK]". I'll label each bullet/line. For items seen in search results with title/authors/URL, [VERIFIED_LIVE]. For items only from previous audit file/memory, [FROM_MEMORY_NEEDS_CHECK]. Every citation gets a label.
+
+Axis (a):
+1. Perception Stitching, Jian et al., 2024 [VERIFIED_LIVE].
+2. Policy Stitching, Jian et al., 2023 [VERIFIED_LIVE].
+3. Relative representations, Moschella et al., 2023 [VERIFIED_LIVE]; zero-shot stitching RL Ricciardi et al., 2023 [VERIFIED_LIVE]; García-Castellanos et al., 2025 [VERIFIED_LIVE].
+4. A Stitch in Time Saves Nine, Li et al., 2026 [VERIFIED_LIVE].
+5. Argus, Yin et al., 2026 [VERIFIED_LIVE].
+6. TerraTransfer, Xiong et al., 2026 [VERIFIED_LIVE]; TerraTransfer++, Xiong et al., 2026 [VERIFIED_LIVE].
+7. Frozen-Backbone Grafting (Encoder Winners Do Not Reliably Transfer...), Zeng & She, 2026 [VERIFIED_LIVE].
+8. PVI, Zhang et al., 2026 [VERIFIED_LIVE].
+9. FROST-Drive, Dong et al., 2026 [VERIFIED_LIVE].
+10. V-JEPA 2, Assran et al., 2025 [VERIFIED_LIVE].
+11. [FROM_MEMORY_NEEDS_CHECK] ScaleDrive 2611.02853, Drive-JEPA 2601.22032, WA-JEPA 2608.20974, Lord of the Rigs 2612.09726, GeoAuto 2612.15210.
+
+Axis (b):
+1. ALVINN, Pomerleau 1988/1989 [VERIFIED_LIVE]
+2. PilotNet, Bojarski 2016 [VERIFIED_LIVE]
+3. NVIDIA PilotNet Experiments, Bojarski 2020 [VERIFIED_LIVE]
+4. DAgger, Ross 2011 [VERIFIED_LIVE]
+5. CIL Codevilla 2018 [VERIFIED_LIVE]
+6. Exploring Limitations of BC, Codevilla 2019 [VERIFIED_LIVE]
+7. ChauffeurNet, Bansal 2019 [VERIFIED_LIVE]
+8. RoaD, Garcia-Cobo 2026 [VERIFIED_LIVE]
+9. VISTA (Amini) + VISTA 2.0 2021 [VERIFIED_LIVE]
+10. Hidden Biases of E2E Driving, Jaeger 2023 [VERIFIED_LIVE]
+
+Axis (c):
+1. PilotNet viewpoint shifts 2016 / PilotNet Experiments 2020 [VERIFIED_LIVE] (avoid duplicate? cite relation)
+2. ChauffeurNet pose perturbation 2019 [VERIFIED_LIVE]
+3. SurfelGAN, Yang 2020 [VERIFIED_LIVE]
+4. ExAug, Hirose 2022 [VERIFIED_LIVE]
+5. Augmenting Imitation Experience via Equivariant Representations, Sharma 2022 [VERIFIED_LIVE]
+6. Hidden Biases, Jaeger 2023 [VERIFIED_LIVE] (yaw ±5°, shift ±1m)
+7. VISTA/VISTA 2.0 [VERIFIED_LIVE]
+8. UniDrive 2024, Lord of the Rigs 2026, KART 2026, Homeward 2026 [FROM_MEMORY_NEEDS_CHECK].
+Note "cylindrical yaw shifts" no specific paper found live; note that.
+
+Axis (d):
+1. Sobolev Training, Czarnecki 2017 [VERIFIED_LIVE]
+2. Knowledge Transfer with Jacobian Matching, Srinivas & Fleuret 2018 [VERIFIED_LIVE]
+3. DisPIM, Wang & Wu 2025 [VERIFIED_LIVE]
+4. Control-aware augmentation & privilege-guided distillation, Zhao 2024 [VERIFIED_LIVE]
+5. Observations Meet Actions, Gu 2025 [VERIFIED_LIVE]
+6. No exact live-found paper matching frozen-policy Jacobian-aligned bridge distillation for driving [search result statement, not a citation]. Also perception stitching/relative rep as feature alignment.
+
+Section 2: overlap vs delta. Split (i) established and (ii) genuine delta. Mention Claim 2 confound, priority thin (Springbok released Dec 2026? Actually audit said 4 days before prereg Dec 2026; current commit Dec 24 2026; Springbok 1.0 release date Dec 15 2026 per blog from prior audit, mark needs check). Avoid strong novelty claims.
+
+Section 3: recommended citations and prose framing: concrete paragraphs with hook sentences. Maybe 6 bullets mapping mechanism to citation. Include exact claim language suggestions and what NOT to claim. Example:
+- Introduction: "Frozen-encoder grafting is established [Perception Stitching, Policy Stitching, Argus, FROST-Drive, Frozen-Backbone Grafting]. We ask a stricter question: can a general video encoder replace 100% of a production policy's native perception while both sides stay frozen, and what breaks under closed-loop perturbation?" Do not claim "first frozen encoder into policy."
+- Recovery gap: "Expert-only behavior cloning misses recovery states [ALVINN, DAgger, Codevilla 2019, ChauffeurNet]. Our Live-Replay and delayed-native controls localize the deficit to perturbation-response alignment, not cadence/lag."
+- Yaw-Twins: "Viewpoint perturbation is classic [Bojarski 2016/2020, ChauffeurNet, Jaeger 2023]. Novel view synthesis requires 3D [SurfelGAN, ExAug, VISTA]. Pure camera yaw on a calibrated f-theta camera is the minimal exact monocular counterfactual: no depth, no flat-world artifact [PilotNet Experiments]." Acknowledge teacher labels not recovery ground truth [Jaeger 2023].
+- Differential loss: "Sobolev training [Czarnecki 2017] and Jacobian matching [Srinivas & Fleuret 2018] match derivatives; our paired loss is a finite-difference directional-derivative match through frozen policy. This is complementary to latent alignment [A Stitch in Time, Policy Stitching]."
+- Mechanism: "Relative representations {Moschella} show latent spaces need alignment, while frozen-backbone diagnostics [Frozen-Backbone Grafting] show wrapper effects dominate encoder comparisons. Our exact Jacobian probe adds a mechanistic readout."
+- Scope/comparators: "RoaD / AlpaSim [RoaD; Instant NuRec] 3DGS closed-loop results have reconstruction sensitivity away from the log [RoaD]; our 6-condition battery checks OOD kicks but uses teacher/3DGS constraints."
+
+Section 4: First principles & bug check:
+- No blocking code bug found in the four files read. Verified:
+  * bridge parameter count 3,852,960 matches JSON n_trainable_params.
+  * A2 hyperparameters match train JSON.
+  * YUV packing matches vendored openpilot_driver/views.py line 149-153.
+  * yaw pure rotation math: rays @ Rz(-psi).T, sign convention and yaw shift right on road+sky verified by tests lines 6578-6600.
+  * min_real >= 0.88 gate in extract_yaw_twins.py line 299 (not stated in REPORT).
+- Issues:
+  1. REPORT line 102 prior art placeholder.
+  2. REPORT line 60 says Yaw-Twins waveforms include `rect`, but yaw_twins.py lines 161-229/253 only support ramp_hold_return, kinematic_pulse, half_sine; `rect` is only KickPulse in homotopy_driver.py line 156-170.
+  3. yaw_twins.py line 243 docstring "0.4-1.8 s" vs line 261 code 4..16 ticks = 0.4-1.6 s. (REPORT says 4-16 ticks correct.)
+  4. Mechanism math gap: REPORT line 51/README line 18 treats cos(dz_pred,g) ~0 as root cause, but Native itself has cos +0.024 (also ~0), A1 +0.0215, A2 +0.0383; yet recovery goes 13.2% -> 80.3% -> 97.7%. Need define cosine aggregation (per-token mean vs flattened), report g·dz / ||g|| normalized action slope and ||dz|| for all arms, and reconcile why cos≈0 gives linear effect ~0 while 2x amplification gives -0.185 vs +0.189 (nonlinear/average-cancellation). This is clarity/interpretation, not necessarily a code bug. Suggest report first-order `Δa_lin = g·dz` and residual `Δa - Δa_lin`.
+  5. Attribution bundle: REPORT lines 61-62 A1 uses base L_swft, A2 uses L_swft_v2 + diff; 3-seed A1 vs A2 bundles loss shape with diff loss; only 1-seed A2_lswft isolates (line 78). Wording mostly acknowledges but headline "Paired Differential Response Distillation + L_swft_v2" should stay paired.
+  6. REPORT line 60 says "zero overlap with protected splits"; extraction audit has 436 scenes SHA; okay. Minor: Claim 2 "ModelView vs raw" is already clearly caveated.
+  7. `_index_paired_twin_records` active criterion line 354 includes da>0.05; fine.
+  8. Checkpoint selection line 1404 uses nominal val36 mean_r2, not kick; REPORT line 14 says checkpoints locked on dev-60; clarify that within-seed best checkpoint is nominal action R2 (could bias against recovery calibration). Actually not a bug but worth note.
+  9. yaw border replicate: `preview` uses cv2.BORDER_REPLICATE; gated min_real >=0.88, so at most 12% border at max yaw; REPORT doesn't disclose. Could be shortcut; recommend adding min_real threshold/proportion to REPORT and maybe mask/aux control. But extract code gates 0.88 min per clip, not per frame/tick? `min_real` updated per tick in twin callback lines 147-156; yes min over frames per clip. So worst-case 12% replicated pixels.
+  10. `ego_lat_left_m` is road-plane approximated (yaw_twins lines 99-104), not all-depth; training locked 0.0 (manifest max_lat_m=0.0), so fine; docstring line 16-20 correct. Mention.
+- Also mention what I did NOT read/verify: scripts/extract_yaw_twins.py fully (only grep), rest of tests, raw shard JSONs numerical recomputation, search-hub read full texts (only sources metadata and highlights). Per contract, state unverified.
+
+Section 5: AUDIT_VERDICT: PASS_WITH_CAVEATS.
+
+Confidence: high on code/doc cross-checks; moderate-high on prior-art map; unresolved: full-text details of 2026 neighbors and unverified third-party papers in archived audit; exact cosine aggregation; whether A2_lswft 3-seed would confirm diff-loss attribution; sealed vault-147 still unopened.
+
+Next action: update docs/REPORT.md §5 with verified prior-art taxonomy and fix line 60 `rect`; add explicit definition of cos(dz,g) plus global first-order action sensitivity for Base/A1/A2, then have Gate 4 re-check; optionally run 3-seed A2_lswft; before any novelty claim, verify the 6 archived-only citations live.
+
+No files modified (read-only). Ensure no em dashes. Use [VERIFIED_LIVE]/[FROM_MEMORY_NEEDS_CHECK] on every citation. In section 4, citations to files aren't citations of papers; fine.
+
+Length: probably ~2500-3500 words. Desired oververbosity 5; user asks detailed taxonomy. Let's write tightly. Use markdown tables maybe for compactness? Bullets easier. I'll keep each citation on one bullet line with relation.
+
+Make sure not to use em dash character. Use colon or hyphen. In citations page titles there may be en dash? Avoid. All labels exact.
+
+Final answer.

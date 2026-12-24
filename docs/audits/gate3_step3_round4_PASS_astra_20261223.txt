@@ -1,0 +1,31 @@
+[hatch] run hatch_20261223T091712.422095617Z_999d8965d774d04c artifact <HATCH_RUNS>/hatch_20261223T091712.422095617Z_999d8965d774d04c title='Gate 3 Round 4 QA Audit: Step 3 3-Seed A2 Colab + OOD Battery'
+[hatch] reasoning effort=high source=explicit support=native
+[hatch] Codex started (session 01a2a230)
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; hostname; git ls-tree -rl 73fdb1d4f32c05f99e81de013e2646dae007ba0a -- docs/prereg_20261223_step3_a2_3seed_and_oo...
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:docs/prereg_20261223_step3_a2_3seed_and_ood_battery.m...
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:scripts/launch_step3_seeds_colab.py | cat'
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:scripts/run_gate2_cpu_invariants.py | cat'
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:scripts/launch_step2_colab.py | cat'
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:results/train_jsons/step2_A2_yawtwins_v2_diff_s7_4k.j...
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:results/gate2_cpu_invariants.json | cat'
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:results/step2_yaw_twins_shas.json | cat'
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:results/yaw_twins_manifests/yaw_twins_v1_audit.json |...
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:results/step2_offline_assay_all5.json | cat'
+[hatch] Codex shell: /usr/bin/zsh -lc 'export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:experiments/vision_bridge_bench/homotopy_driver.py | ...
+[hatch] Codex shell: /usr/bin/zsh -lc "export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1; git cat-file blob 73fdb1d4f32c05f99e81de013e2646dae007ba0a:experiments/vision_bridge_bench/tests/test_homotopy_i...
+[hatch] Codex completed
+**PASS. Proceed with the exact registered Colab command.** High confidence in the static audit of commit `73fdb1d4f32c05f99e81de013e2646dae007ba0a`. No blocking discrepancy found.
+
+- **Split integrity:** All nine MV962 overlap counters are zero. The five twin chunks total 436 unique drives, with zero duplicates, protected overlaps, or drives outside MV962. All five input SHAs match. `results/gate2_cpu_invariants.json:16–35`, `results/yaw_twins_manifests/yaw_twins_v1_audit.json:3–148`, `results/step2_yaw_twins_shas.json:2–6`.
+- **Training parity:** Both seed-specific warm-start SHAs match Step 2 exactly. All 17 shared input hashes match the recorded A2 run. Architecture, loss, steps, batch size, learning rate, sampling fractions and differential weights agree. No simulator inputs are selected. `scripts/launch_step3_seeds_colab.py:40–79,365–398`, `scripts/launch_step2_colab.py:21–36,166–176,195–202`, `results/train_jsons/step2_A2_yawtwins_v2_diff_s7_4k.json:5–49,102–112`.
+- **Candidate selection:** A2 alone passes all 11 screening checks. `results/step2_offline_assay_all5.json:701–717,788–828`.
+- **Provenance:** Dirty-tree rejection, committed archive extraction, local digest comparison, remote tarball verification and extracted code, manifest, snapshot and third-party digest comparison precede training. `scripts/launch_step3_seeds_colab.py:115–180,255–320,419–480`.
+- **Gate 2:** The report records 18 distinct passing tests and measured optimization levels of zero for both processes. The runner checks AST names against JUnit results and rejects failures, skips and duplicates. `scripts/run_gate2_cpu_invariants.py:121–157,226–228,323–374`, `results/gate2_cpu_invariants.json:36–81`.
+- **Half-sine:** The registered pulse applies on ticks 30–41 using the midpoint sine envelope, deterministic scene sign and 4 m/s speed floor. The driver delivers the perturbed command, suppresses duplicate-frame kicks and records waveform and commands. `experiments/vision_bridge_bench/homotopy_driver.py:159–213,699,1146–1171,1582–1613,1631–1666`, `experiments/vision_bridge_bench/tests/test_homotopy_invariants.py:7069–7106`.
+
+**Residual uncertainty:** This was a read-only artifact audit. I did not independently recompute the full repository digests, inspect checkpoint bytes, rerun pytest or execute a simulator rollout. No files changed and no GPU work started.
+
+**Next action:** Launch the command at `docs/prereg_20261223_step3_a2_3seed_and_ood_battery.md:61` unchanged, with the registered sentinel. Retain the certified snapshot for dev-60 evaluation.
+
+GATE3_VERDICT: PASS
+[hatch] Follow up on this run: hatch --resume hatch_20261223T091712.422095617Z_999d8965d774d04c "<next task>"

@@ -1,0 +1,190 @@
+**Verdict: credible evidence that the vision transplant works, insufficient evidence that you understand why it works, and no convincing explanation yet for the remaining 0.153 gap.** Finish the locked batch unchanged. The highest-leverage subsequent experiment is to measure where the graft loses corrective control under perturbation, before investing in another architecture.
+
+I verified HEAD `9e47b00979b5684c44f2d90c5bab0e7821010297`, inspected the requested source and manifests, and recomputed scores from all 60 current and archived rollout directories. No files were edited.
+
+For brevity, `V/` below means `experiments/vision_bridge_bench/`. `Archive/` means the supplied `overnight_wild_results/` directory.
+
+## 1. The strongest finding is hidden by the aggregate score
+
+Recomputed directly from `results/alpasim_runs/*/results-summary.json` and `Archive/alpasim_runs/*/results-summary.json`.
+
+| Configuration | dev_60_rem (40) | m0_20 (20) | Combined | Full | Pass |
+|---|---:|---:|---:|---:|---:|
+| Native | .74192 | .69657 | .72680 | 41 | 48 |
+| Raw S1200 s42 | .46600 | .54455 | .49218 | 26 | 34 |
+| MV962 s42 | .58859 | .53497 | .57072 | 28 | 39 |
+| MV962 s7 | .61475 | .50307 | .57752 | 30 | 41 |
+| Archived MV962 + PP s42 | .66346 | .52355 | .61682 | 32 | 41 |
+| MV962 s42 deranged | .10826 | .03062 | .08238 | 0 | 11 |
+| MV962 s7 deranged | .02470 | .05129 | .03356 | 1 | 7 |
+
+The two-seed graft mean is **.57412**, 79.0% of native. But the interesting result comes from pairing the individual scenes.
+
+- Both grafts fail all 12 scenes native fails.
+- Of native's 48 passes, both grafts pass 36, only one passes eight, and both fail four.
+- Those **12 additional failure-prone scenes account for 96.1% of the mean score deficit**.
+- Four scenes alone account for 43.7% of the deficit. Native scores 1.0 and both grafts score zero.
+
+| Scene UUID prefix | Both grafts' failure | Archived PP score |
+|---|---|---:|
+| `94877a4a` | Offroad | 0 |
+| `98f88a4e` | Left corridor | 0 |
+| `a2c5ae46` | Left corridor | 1 |
+| `60cc35db` | At-fault collision | 0 |
+
+Raw locators include `results/alpasim_runs/dev60rem_vgb_mv962_s7_16k_match_g0/results-summary.json:552,605,764` and `results/alpasim_runs/m020_vgb_mv962_s7_16k_match_g0/results-summary.json:393`, with corresponding archived stock and s42 rows.
+
+**This changes the research priority.** The graft already reproduces much of normal driving. The score deficit is overwhelmingly concentrated in failures on particular scenes. Average feature reconstruction is a poor instrument for diagnosing that problem.
+
+## 2. Experimental and causal weaknesses
+
+### Critical — Control A still bundles multiple interventions
+
+`docs/prereg_20261219_isolating_controls.md:14–15` acknowledges the nominal ray caveat, but understates the breadth of the intervention.
+
+`V/homotopy_driver.py:611–615,721–730` establishes that ModelView generates both images from the same wide camera. Raw uses two physical cameras. The comparison simultaneously changes:
+
+- Physical camera count, optical center and parallax.
+- Angular coverage, effective resolution and image distortion.
+- Cross-view alignment and correlated image content.
+- Agreement with the native teacher's own preprocessing.
+- Dependence on the simulator's tele reconstruction.
+
+The raw evaluator explicitly requests a 1900×1080 wide render and 640×360 tele render at `V/run_homotopy_alpasim.sh:222–235`.
+
+Even a decisive Control A win establishes the superiority of the **complete ModelView input pipeline under this benchmark**. It cannot attribute the gain specifically to geometric canonicalization.
+
+**The ray encoding is also physically wrong for ModelView.** `V/canonical_encoders.py:142–182` uses 120°/75° and 30°/17° pinhole approximations. The registered virtual horizontal fields are 58.7° and 31.4°. The wide horizontal tangent coordinate is consequently exaggerated by approximately **3.08×**. The raw f-theta camera is also approximated by a pinhole formula.
+
+`V/homotopy_bridge.py:253–261,281–285` feeds these coordinates through a learned MLP. Because normalized pixel coordinates and camera identity are included, the network can learn around the error. That makes this a plausible inefficiency, with no evidence yet that it explains the gap.
+
+There is a further provenance problem. The archived s42 evaluation uses code fingerprint `1ba6db36…`, s7 uses `ed2fa220…`, and archived stock uses `7f948e4c…`. The old s42 training JSON lacks a code fingerprint. Matching scene IDs and named hyperparameters cannot establish identical training implementations across historical and new seeds.
+
+### High — The development split gives contradictory answers
+
+The historical comparisons are particularly revealing.
+
+| Comparison | dev_60_rem | m0_20 |
+|---|---:|---:|
+| MV962 s42 minus S1200 s42 | +.12259 | −.00958 |
+| Archived PP minus MV962 s42 | +.07487 | −.01142 |
+| MV962 s7 minus s42 | +.02616 | −.03190 |
+
+Both apparent improvements reverse sign on `m0_20`. These are small samples, so neither reversal establishes a genuine subgroup effect. They demonstrate how much the pooled conclusion depends on the 40-scene slice.
+
+The archived PP improvement of +.04610 has an exploratory paired scene-bootstrap 95% interval of approximately **[−.022, +.125]**, before controlling for additional training.
+
+`results/summary_s7_replication_dev60.json:66–105` gives s7 versus s42 a wide interval of [−.0750, +.0833]. Replication of the approximate average is credible. Seed stability at the registered +.030 or +.050 effect sizes remains unresolved.
+
+### High — The deranged control proves less than claimed
+
+`V/homotopy_driver.py:176–183,403–414,734–743` deterministically hashes each target onto one disjoint donor and holds the final donor frame after exhaustion.
+
+With the specified five ModelView donors versus 49 raw donors, the controls have materially different diversity and repeated-donor dependence. The bank files themselves were outside the supplied result artifacts, so I could verify the selection logic and configured paths, but could not independently count their contents.
+
+The s7 matched-minus-deranged difference of **+.54396** is compelling evidence of scene-specific visual information. It does not establish that the graft responds correctly to its own deviations. A controller that successfully replays a scene-conditioned nominal trajectory could also pass this test.
+
+Use identical donor UUIDs across front ends, multiple assignments, and a same-scene nominal replay under perturbation.
+
+### High — The exam rule can certify an uninteresting result
+
+I independently confirmed the 962 unique training UUIDs, canonical hash `d0bdf152…`, and zero UUID overlap with all protected sets and internal validation. That part is sound.
+
+The larger problems are at `docs/prereg_20261219_isolating_controls.md:34–45`.
+
+- A hypothetical exam result of .49 against .50 raw and .73 native escapes the explicit downgrade thresholds despite losing to raw.
+- If PP wins, comparing a 24k-step PP graft against a 16k-step raw baseline reintroduces unequal training budgets.
+- The PP replication rule specifies additional PP runs without corresponding pp0 continuations for those seeds.
+- UUID disjointness leaves geographic and adjacent-recording dependence unmeasured.
+- The shell exam guard is an environment-variable override, with no persistent one-shot enforcement (`V/run_homotopy_alpasim.sh:33–70`).
+
+Before unlocking the exam, register the exact scene-list hash, primary paired contrast, seed aggregation, failure handling and uncertainty method. Explicitly require superiority to the contemporaneous raw baseline for the geometry claim. Preserve the existing locked development rules.
+
+## 3. Modeling and training fundamentals
+
+### The gradient path looks correct
+
+`V/train_scaled_bridge.py:281–310,349–357,629–644,791–805` correctly disables gradients for teacher computation, freezes policy parameters, and retains student-side differentiation through the frozen heads.
+
+`V/homotopy_bridge.py:58–93` and `experiments/spatial_world_ft/ft_policy_torch.py:120–152` implement consistent conditioning and summary extraction. The current pp0 report records Torch versus ONNX action MAEs of **.000106 lateral and .000187 longitudinal**.
+
+I found no obvious dead-gradient bug. The CPU tests use synthetic policies and inputs, so they establish structural gradient flow without validating the full production computation.
+
+### The strongest modeling suspicion is temporal information loss
+
+The actual bridge is 3,852,960 trainable parameters. It takes the newest V-JEPA temporal slice, averages 16×16 spatial grids to 4×8 per view, compresses 64 external tokens into 32 learned queries, and applies two causal temporal blocks at width 320.
+
+Sources: `V/canonical_encoders.py:88–98,243–254`, `V/homotopy_bridge.py:274–297,586–587`.
+
+`L_swft` optimizes token MSE, cosine similarity, first differences, marginal channel standard deviation, action, plan, velocity and lead losses. These are predominantly pointwise imitation objectives on recorded trajectories. Conditional averaging is a plausible route to attenuated dynamics.
+
+| Final checkpoint | val36 R² | val5 R² | val36 norm ratio | val36 Δ ratio |
+|---|---:|---:|---:|---:|
+| MV962 s42 16k | .90357 | .80959 | .8632 | .4494 |
+| MV962 continuation pp0 | .90789 | .79955 | .8713 | .4539 |
+| Archived PP | .90634 | .79637 | .8707 | .4496 |
+| Archived residual dynamics | .90409 | .73422 | .9767 | .8769 |
+
+Sources include `results/train_jsons/vgb_mv962_cont_pp0_s42_8k.json:87–116` and `Archive/train_jsons/{wild_mv962_6m_lswft_s42_16k,wild_mv962_6m_pp_s42_8k,wild_resdyn_tube_s42}.json:72–102`.
+
+Three important qualifications follow.
+
+1. **The temporal metric does not measure actual streaming consistency.** `V/train_scaled_bridge.py:708–710` compares slots 8 and 7 inside one prediction. The bridge recomputes all nine slots with learned temporal positions and changing historical context. The same physical frame can receive different predicted native features in consecutive windows. The current invariance test only checks the external encoder.
+2. **Restoring magnitude alone has already disappointed.** The archived residual-dynamics model nearly restored both ratios but scored .48356 versus its S1200 parent's .49218. Different architecture and objective prevent clean attribution, but this is strong reason to deprioritize indiscriminate norm matching.
+3. **Offline validation is misaligned.** The pp0 continuation improves val36 R² while worsening val5. Archived PP improves closed-loop score while worsening val5 further. More seriously, MV uses custom validation and raw uses a different bundle (`scripts/launch_colab_wave.py:122,136,222`). `V/train_scaled_bridge.py:610–618` never establishes that the custom sets even contain exactly 36 and five scenes. Cross-arm offline R² comparisons are invalid without common identities.
+
+The reported ego-kinematics baseline is also compromised. The pp0 JSON at lines 52–57 explicitly reports missing training and validation ego speeds. `V/train_scaled_bridge.py:241–253` silently substitutes zeros for unavailable speed and action fields. Its −.01239 R² cannot rule out a useful kinematic baseline.
+
+### The 5 Hz explanation is weak
+
+`V/canonical_encoders.py:381–409` holds the complete external window on odd ticks. Native refreshes its state on every 10 Hz tick, while the policy uses stride-two history. The distinction is real.
+
+But the archived 40-scene comparisons are unusually informative.
+
+| Cadence control | Score |
+|---|---:|
+| Native stock | .74192 |
+| Native 5 Hz hold | .74275 |
+| S1200 single phase | .46600 |
+| S1200 dual phase | .46481 |
+
+The native comparison has identical full/pass outcomes scene by scene. The raw comparison has identical pass outcomes.
+
+**Cadence alone is a poor explanation for .153.** A ModelView-specific cadence interaction remains untested.
+
+My leading hypothesis is that pooled foreign features and distributionally narrow imitation training fail to preserve the policy-sensitive visual changes needed for recovery. The observed failure concentration supports testing that hypothesis. The saved summaries cannot establish it as the actual root cause.
+
+## 4. Ranked experiments after the locked batch
+
+| Rank | Experiment | Decisive measurement |
+|---|---|---|
+| **1** | **Measure corrective control directly.** Apply identical signed lateral and longitudinal kicks to native, graft and same-scene nominal replay. Compare teacher and graft on identical observations before trajectories diverge. | Recovery probability, response delay, corrective acceleration and lateral error. If replay performs similarly, the current visual-control interpretation weakens substantially. |
+| **2** | **Train for consistent streaming dynamics.** Use adjacent overlapping windows, constrain the shared predictions, and match teacher action changes on real-video maneuver and braking windows. Keep the frozen policy and compute budget fixed. | Improvement in paired closed-loop recovery and safety, alongside actual consecutive-window feature drift. Reject gains confined to norm ratios or offline R². |
+| **3** | **Separate camera source from geometry.** Compare raw dual-camera, raw wide plus synthetic center crop, and calibrated ModelView from the same wide camera. Add a retrained correct-ray versus nominal-ray comparison. | Whether calibration improves upon the same-source crop, and whether calibrated rays add anything after calibration. |
+
+The driver already has kick injection, replay and latent-blending machinery at `V/homotopy_driver.py:101–151,697–717,773–789`. Use it for diagnosis without introducing simulator training data.
+
+I would deprioritize generic flow models, latent averaging ensembles and simply increasing inference cadence. Archived flow scores are .39462 and .39973 on the 40-scene slice, and the three-model S1200 ensemble scores .43638.
+
+## 5. External reproducibility is currently broken
+
+An outside researcher cannot reproduce this benchmark from a clean checkout.
+
+| Severity | Concrete blocker |
+|---|---|
+| Critical | **Missing extraction pipeline.** The trainer consumes precomputed external features, native targets and validation bundles. The repository lacks the end-to-end PAI-AV cache builder and donor-bank generator promised by `docs/licenses_and_reproducibility.md:7–10`. |
+| Critical | **Missing runtime dependencies.** `V/homotopy_driver.py:86–92` imports external `openpilot_driver` modules, including the central ModelView implementation. `V/run_homotopy_alpasim.sh:21–28,151,170–181,205,232` depends on private layouts, environments and simulator configuration. |
+| Critical | **Private infrastructure is the documented workflow.** `scripts/launch_colab_wave.py:18–19,41–51` and `scripts/eval_cube_alpasim.py:38–85` require personal scripts, cloud storage and SSH infrastructure. No self-contained environment lock or local reproduction recipe is tracked. |
+| High | **Provenance is incomplete.** Training hashes Python files only, evaluation hashes Python and shell, both omit portions of the effective runtime. The V-JEPA loader requires an existing local cache and pins no revision (`V/canonical_encoders.py:215–220`). |
+| High | **Results are incomplete in Git.** The pp0 training JSON is untracked. Native and s42 raw results live in the external archive. `scripts/run_gate2_cpu_invariants.py:94–121` silently omits archived baselines when that private directory is absent. |
+| High | **Statistical reporting needs correction.** `scripts/aggregate_results.py:25–48` labels empirical bootstrap tails as a two-sided Monte Carlo p-value without generating a null distribution. Its paired intervals are useful. Use a paired null test for significance and account separately for training-seed uncertainty. |
+
+The published minimum should include pinned dependencies and model revisions, deterministic licensed-data extraction, versioned simulator configuration, hashed donor assignments, a real-weight parity fixture, all per-scene summaries, and one local command that reproduces the tables without private infrastructure.
+
+## Decision and next action
+
+**Confidence is high** in the score decomposition, remaining causal confounds and reproducibility blockers. **Confidence is moderate** in the temporal and recovery hypothesis. The actual mechanism behind the deficit is unresolved.
+
+Control A and Control B remain **incomplete in the inspected artifacts**. The pp0 training result exists, but the matching new closed-loop comparison and three-seed raw962 results are absent. The archived PP result cannot substitute for Control B.
+
+**Next action:** finish the locked batch, aggregate paired scene-level results separately for both development slices and all seeds, apply the registered kill rules, and keep the protected exam sealed. Then prioritize the corrective-control experiment before any further architectural search.

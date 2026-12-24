@@ -1,0 +1,146 @@
+# Gate 4 audit — PASS WITH CAVEATS
+
+**The sealed exam supports Claims 1 and 2 under their registered definitions, and confirms the descriptive nominal-versus-recovery gap in Claim 3.** All three graft seeds remain `BORDERLINE` on coupled recovery. I found one factual error in the post-exam amendment and one provenance hardening issue. Neither changes the numerical verdict.
+
+**Confidence:** High for score statistics, split integrity, committed provenance and adjudication arithmetic. Qualified for physical telemetry and historical blinding.
+
+## 1. Seal and provenance
+
+| Check | Independent result |
+|---|---|
+| Commit ancestry | `79bdff8` → `d6a6284` → `9d05e08`, direct parent chain |
+| Gate 3 | Archived PASS against `9295733`, with `79bdff8` adding only the verdict |
+| Raw commit | Exactly 36 metadata and 36 results JSONs added |
+| Adjudication commit | Three scripts modified, Gate 2 refreshed, amendment and five bundle files added |
+| Complete diff | 82 files, 312,624 insertions, 10 deletions |
+| `experiments/`, `manifests/` | **Zero changes** |
+| Exam completeness | 18 arms × 147 scenes, 36 canonical 74/73 shards, 2,646 rollouts |
+| Split contamination | Zero UUID overlap with training, dev, vault or decision_v2 |
+| Artifact authentication | 36/36 raw summary hashes and 4/4 bundle hashes match |
+| Conditioning | Identical 124 Native nominal-pass scenes across all seeds |
+
+Independently reconstructed digests match the registered values.
+
+| Digest | SHA-256 |
+|---|---|
+| val-147 | `a49188bd82abce1ce3dc4df59b928f44b1247cbfd991f4412ca1aa28627c9b19` |
+| Code | `4827ce52b62feb107106737af474c13770c53d658b6479f1d592183e36ad1b00` |
+| Manifests | `241a1d62eb48d1e77c08e91537d17f373fbf41293281765663ed5a595b3938f8` |
+| Execution snapshot | `1a02344ac67e37079ab4aa34ef4db78d1756edc80c3c765712ff970c6fe50764` |
+| Adjudication snapshot | `56f733d413eb16c8c44ca4132b626fb02a37be5fd7181fd8bc3f0d581d85ba3c` |
+
+All 36 metadata records agree on OpenPilot `0fb40682…`, policy, ONNX, slices, dual-phase cadence, FP32 and zero warmup. All six registered bridge checkpoint digests match. All six deranged shards carry the pinned bank digest `8aeb004ba4c315a98d311ebe3b7cdf6da7543b9a7628a9572c3ca9375fd9de59`. All eight replay shard digests match their nominal counterparts.
+
+## 2. Independent statistical reproduction
+
+I recomputed paired scene statistics using the registered 10,000 bootstrap draws and 100,000 permutation draws. The minimum Monte Carlo p-value below is exactly `1/100001`.
+
+### Claim 1 — PASS
+
+| Endpoint | Estimate | 95% CI | p |
+|---|---:|---:|---:|
+| Matched MV962 | 0.644100 | | |
+| Deranged MV962 | 0.168405 | | |
+| Matched minus deranged | **+0.475695** | [0.400339, 0.552613] | 0.000010 |
+| Native nominal | 0.799827 | | |
+| MV962 / Native | **80.5298%** | [73.9854%, 87.0502%] | |
+| Adversarial error imputation | **+0.473427** | [0.398189, 0.549459] | 0.000010 |
+
+All four registered pass criteria hold. Individual seed grounding gains are +0.464360, +0.488098 and +0.474627, each at the permutation floor.
+
+### Claim 2 — PASS, with an attribution caveat
+
+| Seed | MV962 minus raw962 | 95% CI | p |
+|---|---:|---:|---:|
+| s7 | +0.026643 | [−0.040981, 0.096798] | 0.455855 |
+| s42 | +0.113940 | [0.043410, 0.185744] | 0.002200 |
+| s1337 | +0.103672 | [0.030957, 0.178282] | 0.006170 |
+| **Pooled** | **+0.081418** | **[0.024618, 0.139416]** | **0.006180** |
+
+MV962 scored 0.644100 against raw962's 0.562681.
+
+| Safety events, s7/s42/s1337 | MV962 | raw962 |
+|---|---|---|
+| Offroad | 8 / 9 / 9 | 12 / 12 / 10 |
+| At-fault collision | 12 / 10 / 11 | 12 / 21 / 20 |
+
+The registered pooled contrast passes. Control A changes both `rig_canon` and `use_tele`, along with the separately trained checkpoints. It establishes an advantage for the tested **view and training pipeline**. It cannot isolate the causal contribution of geometric canonicalization.
+
+### Claim 3 — Descriptive recovery gap confirmed
+
+| Endpoint | All 147 | Native-pass 124 |
+|---|---:|---:|
+| Nominal ratio | 80.5298% | 79.1104% |
+| Kicked ratio | 59.4806% | 59.3241% |
+| Paired ratio drop | **21.0492 pp** | **19.7863 pp** |
+| Drop 95% CI | [10.5961, 31.2355] pp | [9.2566, 29.7975] pp |
+| Bootstrap fraction ≤ 0 | 0/10,000 | 0/10,000 |
+| Graft live minus replay | +0.292275 | +0.335734 |
+| Gain 95% CI | [0.226724, 0.359280] | [0.261942, 0.412179] |
+| Gain p | 0.000010 | 0.000010 |
+
+Unconditional kicked scores were Native live 0.648252, Native replay 0.096743, graft live 0.385584 and graft replay 0.093309.
+
+Additional reproduced control endpoints from the committed per-scene telemetry summaries:
+
+| Endpoint, all 147 | Estimate | 95% CI | p |
+|---|---:|---:|---:|
+| Counter-steering gain | +0.160015 m/s² | [0.081638, 0.228880] | 0.000020 |
+| Gain relative to Native | 49.9158% | [25.9801%, 70.3021%] | |
+| Cross-track error reduction | +0.356335 m | [0.191159, 0.507298] | 0.000010 |
+| Censored response delay | +4.092971 ticks | [3.054422, 5.151984] | 0.000010 |
+
+The curvature sign test gives 122 positive, 19 negative and six ties, exact p = `1.33819e-19`. Mean curvature difference is insignificant, p = 0.598694. The directional result warrants that distinction.
+
+### Coupled recovery proof
+
+Independent paired arm-swap recomputation reproduced the registered verdicts.
+
+| Arm | Joint scenes | Coupled gain, all | Swap p | Conditioned gain | Swap p |
+|---|---:|---:|---:|---:|---:|
+| Native | 57 | +0.377546 | 0.000010 | +0.439510 | 0.000010 |
+| s7 | 22 | +0.131781 | 0.087719 | +0.156224 | 0.070599 |
+| s42 | 20 | +0.107410 | 0.228098 | +0.127332 | 0.196188 |
+| s1337 | 22 | +0.133299 | 0.160848 | +0.158024 | 0.115859 |
+
+**Native sanity passes. Graft proof passes 0/3. All three verdicts are `BORDERLINE`.** Every graft seed misses the unconditional +0.150 coupled threshold and the p < 0.01 requirement. Strict-return diagnostics also fail.
+
+Both populations satisfy `CADENCE_MATCHED_10HZ_NOMINAL_VS_PERTURBATION_RECOVERY_GAP`.
+
+## 3. Post-exam amendment and defects
+
+**Simulator-error handling is statistically acceptable for this exam.** Exactly one rollout, 0.03779%, contains the documented evaluator error.
+
+- Arm `val_m3_10hz_val_der_mv962_s7_g0`
+- Scene `clipgt-596af0c7-c33f-4160-84d9-5ab525e9675e`
+- Rollout `212f9a1e-fd5b-11f1-99eb-b142209a1548`
+- Recorded score 0.0, passed false, matching failure and error strings `index -1 is out of bounds for axis 0 with size 0`
+
+All four required submetrics are absent. The patch retains the recorded score and uses 146 valid observations for that arm's submetrics. Assigning the missing control the maximum score reduces the pooled difference by exactly `1/441`. Claim 1 survives comfortably.
+
+**Defects and limitations**
+
+1. **Incorrect amendment narrative.** The amendment says s42 and s1337 recorded `offroad=1` on that scene. Both raw records say `offroad=0`, `left_corridor_laterally=1`, with evaluator distances of 133.8631 m and 133.5711 m. Both score zero. The claimed longer trajectories and root cause require separate log evidence.
+2. **Execution snapshot override.** The patched CLI accepts a caller-supplied execution SHA. The default is correct, and all actual shards independently match the reconstructed original snapshot. The override weakens future enforcement of the frozen execution identity.
+3. **Verification boundary.** The committed raw JSONs support score and provenance reproduction. Steering, stabilization and latency were recomputed from bundled per-scene control summaries. I could not independently regenerate those summaries from the original `.pt` dumps, rehash external weights or donor files, or establish historical absence of peeking or reruns. Git chronology is consistent with the declared procedure. Gate 2 records 15/15 passing tests.
+
+I found no changed statistical threshold, selective seed exclusion, score deletion, model change or demonstrated blinding breach.
+
+## 4. Headline ruling
+
+**Allowed**
+
+- “On sealed val-147 at matched 10 Hz, the frozen MV962 graft achieved 80.53% of Native nominal score and beat deranged vision by 0.4757.”
+- “The MV962 pipeline outperformed raw962 by 0.0814 across three seeds.”
+- “Live graft feedback beat blind replay by 0.2923, while relative performance fell by 21.05 percentage points under KickPulse. All three coupled recovery proofs remained borderline.”
+
+**Disallowed**
+
+- Canonicalization alone caused the improvement.
+- The graft demonstrated Native-equivalent recovery, robust coupled stabilization or successful recovery proof across seeds.
+- The method established general safety superiority or real-world driving readiness.
+- Every rollout completed without simulator error, or the entire adjudication procedure was unchanged after execution.
+
+**Exact next action:** Correct the amendment's two erroneous offroad assertions, document the telemetry verification boundary, and restrict the sealed execution snapshot override to the registered digest. Preserve the raw commit and published numerical bundle unchanged. No exam rerun is warranted.
+
+**GATE4_VERDICT: PASS_WITH_CAVEATS**

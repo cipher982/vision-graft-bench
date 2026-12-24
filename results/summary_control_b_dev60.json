@@ -1,0 +1,171 @@
+{
+  "summaries": {
+    "native": {
+      "n": 60,
+      "mean_score": 0.7267999769331246,
+      "full_count": 41,
+      "pass_count": 48,
+      "caf_count": 2,
+      "off_count": 1,
+      "lcor_count": 9,
+      "mean_progress": 0.8178832856242748
+    },
+    "parent_s42_16k": {
+      "n": 60,
+      "mean_score": 0.5707176869941523,
+      "full_count": 28,
+      "pass_count": 39,
+      "caf_count": 5,
+      "off_count": 3,
+      "lcor_count": 13,
+      "mean_progress": 0.7460208188345042
+    },
+    "cont_pp0": {
+      "n": 60,
+      "mean_score": 0.5830861508556232,
+      "full_count": 29,
+      "pass_count": 40,
+      "caf_count": 5,
+      "off_count": 3,
+      "lcor_count": 12,
+      "mean_progress": 0.7533787936543843
+    },
+    "cont_pp05": {
+      "n": 60,
+      "mean_score": 0.6137897960225476,
+      "full_count": 31,
+      "pass_count": 41,
+      "caf_count": 5,
+      "off_count": 3,
+      "lcor_count": 11,
+      "mean_progress": 0.7498777700489349
+    },
+    "cont_pp05_der": {
+      "n": 60,
+      "mean_score": 0.06846308753425696,
+      "full_count": 3,
+      "pass_count": 8,
+      "caf_count": 10,
+      "off_count": 17,
+      "lcor_count": 25,
+      "mean_progress": 0.36836568058960023
+    },
+    "archived_pp": {
+      "n": 60,
+      "mean_score": 0.6168209126487167,
+      "full_count": 32,
+      "pass_count": 41,
+      "caf_count": 4,
+      "off_count": 5,
+      "lcor_count": 10,
+      "mean_progress": 0.7489469475732905
+    }
+  },
+  "comparisons": {
+    "cont_pp05_vs_cont_pp0": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.030703645166924174,
+        "ci95_lo": -0.03371197387604513,
+        "ci95_hi": 0.09882920017715628,
+        "p_two_sided_mc": 0.38936106389361064,
+        "frac_le_zero": 0.1946,
+        "frac_ge_zero": 0.8054
+      },
+      "full_mcnemar": {
+        "wins": 4,
+        "losses": 2,
+        "p": 0.6875
+      },
+      "pass_mcnemar": {
+        "wins": 3,
+        "losses": 2,
+        "p": 1.0
+      }
+    },
+    "cont_pp05_vs_parent_s42_16k": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.04307210902839524,
+        "ci95_lo": -0.02771062878853014,
+        "ci95_hi": 0.11960042730878878,
+        "p_two_sided_mc": 0.23997600239976002,
+        "frac_le_zero": 0.1199,
+        "frac_ge_zero": 0.8801
+      },
+      "full_mcnemar": {
+        "wins": 6,
+        "losses": 3,
+        "p": 0.5078125
+      },
+      "pass_mcnemar": {
+        "wins": 4,
+        "losses": 2,
+        "p": 0.6875
+      }
+    },
+    "cont_pp0_vs_parent_s42_16k": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.012368463861471073,
+        "ci95_lo": -0.013368330220535,
+        "ci95_hi": 0.05111998381359389,
+        "p_two_sided_mc": 0.553944605539446,
+        "frac_le_zero": 0.2769,
+        "frac_ge_zero": 0.7231
+      },
+      "full_mcnemar": {
+        "wins": 2,
+        "losses": 1,
+        "p": 1.0
+      },
+      "pass_mcnemar": {
+        "wins": 1,
+        "losses": 0,
+        "p": 1.0
+      }
+    },
+    "cont_pp05_vs_cont_pp05_der": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.5453267084882906,
+        "ci95_lo": 0.4169283791293594,
+        "ci95_hi": 0.6675894506033057,
+        "p_two_sided_mc": 0.00019998000199980003,
+        "frac_le_zero": 0.0,
+        "frac_ge_zero": 1.0
+      },
+      "full_mcnemar": {
+        "wins": 28,
+        "losses": 0,
+        "p": 7.450580596923828e-09
+      },
+      "pass_mcnemar": {
+        "wins": 37,
+        "losses": 4,
+        "p": 1.0258372640237212e-07
+      }
+    },
+    "cont_pp05_vs_native": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": -0.11301018091057707,
+        "ci95_lo": -0.19658845947545328,
+        "ci95_hi": -0.0421575583116647,
+        "p_two_sided_mc": 0.00039996000399960006,
+        "frac_le_zero": 0.9999,
+        "frac_ge_zero": 0.0001
+      },
+      "full_mcnemar": {
+        "wins": 1,
+        "losses": 11,
+        "p": 0.00634765625
+      },
+      "pass_mcnemar": {
+        "wins": 0,
+        "losses": 7,
+        "p": 0.015625
+      }
+    }
+  }
+}

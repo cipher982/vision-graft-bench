@@ -1,0 +1,109 @@
+{
+  "summaries": {
+    "native": {
+      "n": 60,
+      "mean_score": 0.7267999769331246,
+      "full_count": 41,
+      "pass_count": 48,
+      "caf_count": 2,
+      "off_count": 1,
+      "lcor_count": 9,
+      "mean_progress": 0.8178832856242748
+    },
+    "mv962_s42": {
+      "n": 60,
+      "mean_score": 0.5707176869941523,
+      "full_count": 28,
+      "pass_count": 39,
+      "caf_count": 5,
+      "off_count": 3,
+      "lcor_count": 13,
+      "mean_progress": 0.7460208188345042
+    },
+    "mv962_s7": {
+      "n": 60,
+      "mean_score": 0.5775225706576388,
+      "full_count": 30,
+      "pass_count": 41,
+      "caf_count": 5,
+      "off_count": 2,
+      "lcor_count": 12,
+      "mean_progress": 0.7166587775841858
+    },
+    "mv962_s7_der": {
+      "n": 60,
+      "mean_score": 0.033563628217119376,
+      "full_count": 1,
+      "pass_count": 7,
+      "caf_count": 9,
+      "off_count": 19,
+      "lcor_count": 26,
+      "mean_progress": 0.3739692280855886
+    }
+  },
+  "comparisons": {
+    "mv962_s7_vs_mv962_s7_der": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.5439589424405195,
+        "ci95_lo": 0.4182233753645615,
+        "ci95_hi": 0.6675061726611421,
+        "p_two_sided_mc": 0.00019998000199980003,
+        "frac_le_zero": 0.0,
+        "frac_ge_zero": 1.0
+      },
+      "full_mcnemar": {
+        "wins": 29,
+        "losses": 0,
+        "p": 3.725290298461914e-09
+      },
+      "pass_mcnemar": {
+        "wins": 37,
+        "losses": 3,
+        "p": 1.946500560734421e-08
+      }
+    },
+    "mv962_s7_vs_mv962_s42": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.00680488366348656,
+        "ci95_lo": -0.07504315665926571,
+        "ci95_hi": 0.08327219383938053,
+        "p_two_sided_mc": 0.8629137086291371,
+        "frac_le_zero": 0.4314,
+        "frac_ge_zero": 0.5686
+      },
+      "full_mcnemar": {
+        "wins": 6,
+        "losses": 4,
+        "p": 0.75390625
+      },
+      "pass_mcnemar": {
+        "wins": 5,
+        "losses": 3,
+        "p": 0.7265625
+      }
+    },
+    "mv962_s7_vs_native": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": -0.14927740627548575,
+        "ci95_lo": -0.24380170444135565,
+        "ci95_hi": -0.06611545623186253,
+        "p_two_sided_mc": 0.00019998000199980003,
+        "frac_le_zero": 1.0,
+        "frac_ge_zero": 0.0
+      },
+      "full_mcnemar": {
+        "wins": 1,
+        "losses": 12,
+        "p": 0.00341796875
+      },
+      "pass_mcnemar": {
+        "wins": 0,
+        "losses": 7,
+        "p": 0.015625
+      }
+    }
+  }
+}

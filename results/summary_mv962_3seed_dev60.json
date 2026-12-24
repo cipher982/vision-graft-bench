@@ -1,0 +1,119 @@
+{
+  "summaries": {
+    "native": {
+      "n": 60,
+      "mean_score": 0.7267999769331246,
+      "full_count": 41,
+      "pass_count": 48,
+      "caf_count": 2,
+      "off_count": 1,
+      "lcor_count": 9,
+      "mean_progress": 0.8178832856242748
+    },
+    "mv962_s42": {
+      "n": 60,
+      "mean_score": 0.5707176869941523,
+      "full_count": 28,
+      "pass_count": 39,
+      "caf_count": 5,
+      "off_count": 3,
+      "lcor_count": 13,
+      "mean_progress": 0.7460208188345042
+    },
+    "mv962_s7": {
+      "n": 60,
+      "mean_score": 0.5775225706576388,
+      "full_count": 30,
+      "pass_count": 41,
+      "caf_count": 5,
+      "off_count": 2,
+      "lcor_count": 12,
+      "mean_progress": 0.7166587775841858
+    },
+    "mv962_s1337": {
+      "n": 60,
+      "mean_score": 0.54140773319391,
+      "full_count": 29,
+      "pass_count": 38,
+      "caf_count": 8,
+      "off_count": 2,
+      "lcor_count": 12,
+      "mean_progress": 0.7149589761327773
+    },
+    "mv962_s1337_der": {
+      "n": 60,
+      "mean_score": 0.0382904301629086,
+      "full_count": 1,
+      "pass_count": 6,
+      "caf_count": 12,
+      "off_count": 17,
+      "lcor_count": 25,
+      "mean_progress": 0.37934626192451326
+    }
+  },
+  "comparisons": {
+    "mv962_s1337_vs_mv962_s1337_der": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": 0.5031173030310013,
+        "ci95_lo": 0.37252547514778084,
+        "ci95_hi": 0.6349137551965386,
+        "p_two_sided_mc": 0.00019998000199980003,
+        "frac_le_zero": 0.0,
+        "frac_ge_zero": 1.0
+      },
+      "full_mcnemar": {
+        "wins": 28,
+        "losses": 0,
+        "p": 7.450580596923828e-09
+      },
+      "pass_mcnemar": {
+        "wins": 36,
+        "losses": 4,
+        "p": 1.8570244719740003e-07
+      }
+    },
+    "mv962_s1337_vs_mv962_s42": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": -0.029309953800242358,
+        "ci95_lo": -0.13182137209382272,
+        "ci95_hi": 0.07031032849957161,
+        "p_two_sided_mc": 0.6203379662033797,
+        "frac_le_zero": 0.6899,
+        "frac_ge_zero": 0.3101
+      },
+      "full_mcnemar": {
+        "wins": 6,
+        "losses": 5,
+        "p": 1.0
+      },
+      "pass_mcnemar": {
+        "wins": 4,
+        "losses": 5,
+        "p": 1.0
+      }
+    },
+    "mv962_s1337_vs_native": {
+      "n": 60,
+      "score_boot": {
+        "mean_diff": -0.1853922437392147,
+        "ci95_lo": -0.2882300026780867,
+        "ci95_hi": -0.09648017652047651,
+        "p_two_sided_mc": 0.00019998000199980003,
+        "frac_le_zero": 1.0,
+        "frac_ge_zero": 0.0
+      },
+      "full_mcnemar": {
+        "wins": 0,
+        "losses": 12,
+        "p": 0.00048828125
+      },
+      "pass_mcnemar": {
+        "wins": 0,
+        "losses": 10,
+        "p": 0.001953125
+      }
+    }
+  }
+}

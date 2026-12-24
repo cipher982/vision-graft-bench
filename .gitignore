@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+results/ckpts/
+*.pt
+*.tar.gz
+.DS_Store
+driver.log

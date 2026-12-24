@@ -1,0 +1,305 @@
+{
+  "schema": "vision_graft_bench.step3_ood_short_3seed_dev60.v1",
+  "condition": "ood_short",
+  "split": "dev_60",
+  "cadence": "dual_phase",
+  "kick_spec": "t0=30,dur=4,dlat=1.5,alt_sign=1",
+  "dumps_verified_all_24_shards": true,
+  "pooled_3seed_all60": {
+    "base_3seed_mean": 0.4737726502480487,
+    "A2_3seed_mean": 0.5435461419951648,
+    "A2_vs_base_3seed_boot": {
+      "mean_diff": 0.06977349174711622,
+      "ci95_lo": -0.0029193665309744463,
+      "ci95_hi": 0.14762176680892122,
+      "p_signflip_perm": 0.07948920510794892,
+      "boot_frac_le_zero": 0.0304,
+      "boot_frac_ge_zero": 0.9696
+    },
+    "base_total_pass_of_180": 101,
+    "A2_total_pass_of_180": 114,
+    "base_total_offroad_of_180": 16,
+    "A2_total_offroad_of_180": 9,
+    "base_total_caf_of_180": 18,
+    "A2_total_caf_of_180": 19,
+    "n_positive_seeds": 2
+  },
+  "pooled_3seed_pass48": {
+    "base_3seed_mean": 0.5713824794767276,
+    "A2_3seed_mean": 0.6585993441606228,
+    "A2_vs_base_3seed_boot": {
+      "mean_diff": 0.08721686468389529,
+      "ci95_lo": -0.0045148400374284674,
+      "ci95_hi": 0.18454329837358754,
+      "p_signflip_perm": 0.07902920970790292,
+      "boot_frac_le_zero": 0.0317,
+      "boot_frac_ge_zero": 0.9683
+    }
+  },
+  "per_seed": {
+    "s7": {
+      "base_all60": {
+        "n": 60,
+        "mean_score": 0.5243174016224512,
+        "full_count": 29,
+        "pass_count": 37,
+        "caf_count": 6,
+        "off_count": 4,
+        "lcor_count": 13,
+        "mean_progress": 0.6503650734672708
+      },
+      "A2_all60": {
+        "n": 60,
+        "mean_score": 0.49654049496040914,
+        "full_count": 28,
+        "pass_count": 36,
+        "caf_count": 8,
+        "off_count": 4,
+        "lcor_count": 12,
+        "mean_progress": 0.662844361997159
+      },
+      "A2_vs_base_all60": {
+        "n": 60,
+        "score_boot": {
+          "mean_diff": -0.02777690666204219,
+          "ci95_lo": -0.12272794971659923,
+          "ci95_hi": 0.06537879338336026,
+          "p_signflip_perm": 0.6082539174608254,
+          "boot_frac_le_zero": 0.7254,
+          "boot_frac_ge_zero": 0.2746
+        },
+        "full_mcnemar": {
+          "wins": 4,
+          "losses": 5,
+          "p": 1.0
+        },
+        "pass_mcnemar": {
+          "wins": 3,
+          "losses": 4,
+          "p": 1.0
+        }
+      },
+      "A2_vs_base_pass48": {
+        "n": 48,
+        "score_boot": {
+          "mean_diff": -0.034721133327552736,
+          "ci95_lo": -0.1465007557475258,
+          "ci95_hi": 0.08123457805085109,
+          "p_signflip_perm": 0.6104338956610433,
+          "boot_frac_le_zero": 0.7143,
+          "boot_frac_ge_zero": 0.2857
+        },
+        "full_mcnemar": {
+          "wins": 4,
+          "losses": 5,
+          "p": 1.0
+        },
+        "pass_mcnemar": {
+          "wins": 3,
+          "losses": 4,
+          "p": 1.0
+        }
+      },
+      "base_shard_results_sha256": {
+        "dev60rem_step3_10hz_ood_short_base_s7_g0": "6a9340c97f659eca303d545556a5731bcce731a12471314ea6f109cc97249e35",
+        "dev60rem_step3_10hz_ood_short_base_s7_g1": "4ffac81144c3f24f074ec97974b4c9ab5022592cbc95ea4c17f2bb41880510bb",
+        "m020_step3_10hz_ood_short_base_s7_g0": "3d8a77dce7905e6f10f2f015d7388c367427ba19e4fb96667524298416233cd0",
+        "m020_step3_10hz_ood_short_base_s7_g1": "72f7c49a13ee536b8e264129f80b256ecc9a420282752e1518572997af9a656e"
+      },
+      "A2_shard_results_sha256": {
+        "dev60rem_step3_10hz_ood_short_A2_s7_g0": "8c87e0d70af330db63cdee20c8593269c19d93ec527de940a59649a6554de921",
+        "dev60rem_step3_10hz_ood_short_A2_s7_g1": "2fd30f5241c0cf83e0a6061cc26306ba53551207029414d936a394002094712f",
+        "m020_step3_10hz_ood_short_A2_s7_g0": "c5aba64ac6743b7e001460ff8c630d310da6a55b0a290e4e2f49e65f4935cf21",
+        "m020_step3_10hz_ood_short_A2_s7_g1": "ea71307f17f72c6c6ff9992ad326e6ea6c6b2fc1cca20a8b42da73a767cf3373"
+      },
+      "base_verified_dump_dir_sha256": {
+        "dev60rem_step3_10hz_ood_short_base_s7_g0": "73ccdb1d1e12f58813ff1c5d866d90c76864b3e547426f7ee55e637ec1619bb3",
+        "dev60rem_step3_10hz_ood_short_base_s7_g1": "d268e412f56241a8263a47e6e5a1ac15bd802bdcb953509535dd16625f435fe9",
+        "m020_step3_10hz_ood_short_base_s7_g0": "16c44f60dcf0edb0abac06e889c2c4d627557a12823450f5c78d16e8b975616a",
+        "m020_step3_10hz_ood_short_base_s7_g1": "4baf00bb42c17a527cade7338754c2e621e1f76c3752dbc149b13b88364f0146"
+      },
+      "A2_verified_dump_dir_sha256": {
+        "dev60rem_step3_10hz_ood_short_A2_s7_g0": "5aba23048fb76adc2869bf18860b3165b567626f80d8baa9bc1c0fa2072656f9",
+        "dev60rem_step3_10hz_ood_short_A2_s7_g1": "d17a55245d13c6de1771b2b180ad77be7785dbc8bcdcecdc8d4b2a680f775305",
+        "m020_step3_10hz_ood_short_A2_s7_g0": "12421615d419579fab5ea333710fd714151fab864e845d5dadb9b6e142770654",
+        "m020_step3_10hz_ood_short_A2_s7_g1": "ae4ea036706bd9ddb98e4bda5c02bda2913227ca26920e947afdb71bedbcb6c3"
+      }
+    },
+    "s42": {
+      "base_all60": {
+        "n": 60,
+        "mean_score": 0.45539060435804013,
+        "full_count": 24,
+        "pass_count": 32,
+        "caf_count": 6,
+        "off_count": 5,
+        "lcor_count": 18,
+        "mean_progress": 0.6513501273178698
+      },
+      "A2_all60": {
+        "n": 60,
+        "mean_score": 0.5950087172920481,
+        "full_count": 31,
+        "pass_count": 40,
+        "caf_count": 6,
+        "off_count": 3,
+        "lcor_count": 11,
+        "mean_progress": 0.6921646152313419
+      },
+      "A2_vs_base_all60": {
+        "n": 60,
+        "score_boot": {
+          "mean_diff": 0.13961811293400805,
+          "ci95_lo": 0.057776067942968856,
+          "ci95_hi": 0.2310727313902283,
+          "p_signflip_perm": 0.001989980100198998,
+          "boot_frac_le_zero": 0.0,
+          "boot_frac_ge_zero": 1.0
+        },
+        "full_mcnemar": {
+          "wins": 7,
+          "losses": 0,
+          "p": 0.015625
+        },
+        "pass_mcnemar": {
+          "wins": 10,
+          "losses": 2,
+          "p": 0.03857421875
+        }
+      },
+      "A2_vs_base_pass48": {
+        "n": 48,
+        "score_boot": {
+          "mean_diff": 0.17452264116751004,
+          "ci95_lo": 0.0732244966647649,
+          "ci95_hi": 0.2860460055041949,
+          "p_signflip_perm": 0.002239977600223998,
+          "boot_frac_le_zero": 0.0,
+          "boot_frac_ge_zero": 1.0
+        },
+        "full_mcnemar": {
+          "wins": 7,
+          "losses": 0,
+          "p": 0.015625
+        },
+        "pass_mcnemar": {
+          "wins": 10,
+          "losses": 2,
+          "p": 0.03857421875
+        }
+      },
+      "base_shard_results_sha256": {
+        "dev60rem_step3_10hz_ood_short_base_s42_g0": "664f8ac2879d6fbbf149939f632615a6e3d2e0620da6d89889a1a2db0f71c655",
+        "dev60rem_step3_10hz_ood_short_base_s42_g1": "251ebe1989cf537188d57d105bdcdca878d812a96e03fcf4c9b68dd2b1922674",
+        "m020_step3_10hz_ood_short_base_s42_g0": "b7b297c6821935206e5d8f1cd7cc06264f50721752f060bcc4c83fc26ccf125a",
+        "m020_step3_10hz_ood_short_base_s42_g1": "682d226edfabaaf488e16b6871e21c7e974d4abba2c6412a470a4969c7b9e0af"
+      },
+      "A2_shard_results_sha256": {
+        "dev60rem_step3_10hz_ood_short_A2_s42_g0": "d5e1e62d0364f50b71561316c8b6c4a2822ebd1e7fe053496d599949b1f929c1",
+        "dev60rem_step3_10hz_ood_short_A2_s42_g1": "66998345c788064948656c0cc85f02f0f93e04ba99bb271c217a68b37199413a",
+        "m020_step3_10hz_ood_short_A2_s42_g0": "de71d37e3f076c44e620316d9e1b6315bc3c44d35f8f552675e398ae04592cdf",
+        "m020_step3_10hz_ood_short_A2_s42_g1": "50ce3b59c2a0abd24ffcc40edc0831822451b54f0b25b930ef898d0267c663a6"
+      },
+      "base_verified_dump_dir_sha256": {
+        "dev60rem_step3_10hz_ood_short_base_s42_g0": "1f065fd9e1954adc6c12823a4fefb8bf001b64caef8ad0658c1122d4c90efe99",
+        "dev60rem_step3_10hz_ood_short_base_s42_g1": "e09f0a924d86e569ed916634b14b8c3030ba496049289650da72160d63b282b9",
+        "m020_step3_10hz_ood_short_base_s42_g0": "0f5dd03fdfa3c89d5de374b7f037a7ee8008ab0b8720c56f7cb32570721aba4a",
+        "m020_step3_10hz_ood_short_base_s42_g1": "6ac3001c764b26a7fb3cac0d403de0ea22c4cbc4be79e7fafb14d380f2bf2df4"
+      },
+      "A2_verified_dump_dir_sha256": {
+        "dev60rem_step3_10hz_ood_short_A2_s42_g0": "f1b770fca59544ebdf139d86a5e660fc14894c37a33af6d3a5920fd4eeee3f72",
+        "dev60rem_step3_10hz_ood_short_A2_s42_g1": "8a693b31ecaf0a5d2a17cf648cda01fc62c8b71eed4c851e16c284b410d39a5e",
+        "m020_step3_10hz_ood_short_A2_s42_g0": "9dbc770797a86e70704509f40e1a22bd9ca096584909e3fdcdf4affe91b7708b",
+        "m020_step3_10hz_ood_short_A2_s42_g1": "e43cb31cc85e2cd5af100ffd2a83673effb1c45316625cb4453011ce0851ac8d"
+      }
+    },
+    "s1337": {
+      "base_all60": {
+        "n": 60,
+        "mean_score": 0.4416099447636548,
+        "full_count": 24,
+        "pass_count": 32,
+        "caf_count": 6,
+        "off_count": 7,
+        "lcor_count": 16,
+        "mean_progress": 0.6443871496926629
+      },
+      "A2_all60": {
+        "n": 60,
+        "mean_score": 0.5390892137330375,
+        "full_count": 29,
+        "pass_count": 38,
+        "caf_count": 5,
+        "off_count": 2,
+        "lcor_count": 15,
+        "mean_progress": 0.6772721614177905
+      },
+      "A2_vs_base_all60": {
+        "n": 60,
+        "score_boot": {
+          "mean_diff": 0.09747926896938285,
+          "ci95_lo": 0.003770210855118528,
+          "ci95_hi": 0.1968543983464716,
+          "p_signflip_perm": 0.05888941110588894,
+          "boot_frac_le_zero": 0.0199,
+          "boot_frac_ge_zero": 0.9801
+        },
+        "full_mcnemar": {
+          "wins": 7,
+          "losses": 2,
+          "p": 0.1796875
+        },
+        "pass_mcnemar": {
+          "wins": 9,
+          "losses": 3,
+          "p": 0.14599609375
+        }
+      },
+      "A2_vs_base_pass48": {
+        "n": 48,
+        "score_boot": {
+          "mean_diff": 0.12184908621172853,
+          "ci95_lo": 0.002648308468326234,
+          "ci95_hi": 0.24687458186586764,
+          "p_signflip_perm": 0.058429415705842945,
+          "boot_frac_le_zero": 0.0223,
+          "boot_frac_ge_zero": 0.9777
+        },
+        "full_mcnemar": {
+          "wins": 7,
+          "losses": 2,
+          "p": 0.1796875
+        },
+        "pass_mcnemar": {
+          "wins": 9,
+          "losses": 3,
+          "p": 0.14599609375
+        }
+      },
+      "base_shard_results_sha256": {
+        "dev60rem_step3_10hz_ood_short_base_s1337_g0": "95a8d9ac5bce6efc48141d42a2151e25bfbb5c63fd8187124bfdac17d04aca15",
+        "dev60rem_step3_10hz_ood_short_base_s1337_g1": "cc01b460553668fab55cf289e2deb445b14c915ea9ecedfa8d0dec87690679fa",
+        "m020_step3_10hz_ood_short_base_s1337_g0": "968d78e5cac9154257b324d0ca1a0b76e673657de3a530f23ade4ffdce90ee9c",
+        "m020_step3_10hz_ood_short_base_s1337_g1": "f22e8d3ae84eb7b547fcc1d67dabb70339070235f3d325a6475a61dc5d1920c6"
+      },
+      "A2_shard_results_sha256": {
+        "dev60rem_step3_10hz_ood_short_A2_s1337_g0": "499f6bac33bdb2e42a492797216454f9e3b7811e61ceac3e9d686445bd1c26c6",
+        "dev60rem_step3_10hz_ood_short_A2_s1337_g1": "94d7bb06cac29c7f84e9b13f700db1a729f2f790fcab61a5530ae347658055fd",
+        "m020_step3_10hz_ood_short_A2_s1337_g0": "693b8cb3fb46b0e97c275658b24612891a3ab72a7a525ed37e58643bc5847fe7",
+        "m020_step3_10hz_ood_short_A2_s1337_g1": "89d272ba8095e76ebc54b49cda7b625db9fa6c4fddb6b1c5e30f6a1c9354c3e5"
+      },
+      "base_verified_dump_dir_sha256": {
+        "dev60rem_step3_10hz_ood_short_base_s1337_g0": "3943dc4db56724c9dc6517a9c41dbc8a54c71c8d2bc1b3fa1816e42bec21bc8e",
+        "dev60rem_step3_10hz_ood_short_base_s1337_g1": "a63937288aefc4d045b5cd3d1e7b8ae7485cc135448b80455d2bdb5224966ab7",
+        "m020_step3_10hz_ood_short_base_s1337_g0": "743e347638b4db25f1c8bd8849a9d800f6539e288bacc0cf78950ca3d576881e",
+        "m020_step3_10hz_ood_short_base_s1337_g1": "af97e8c8ba6b65a7e0cb32b0d07c612e47e7ee049d0dcc6301008db9813c9d7a"
+      },
+      "A2_verified_dump_dir_sha256": {
+        "dev60rem_step3_10hz_ood_short_A2_s1337_g0": "55a29a4358ad69d0f6e4228e750b56edde2320f6dc610263f5ff7e096cdf2b80",
+        "dev60rem_step3_10hz_ood_short_A2_s1337_g1": "b64f3b242406c2d01e321ca8bf41877fe25aa37339096d9386251f72a63b352a",
+        "m020_step3_10hz_ood_short_A2_s1337_g0": "85b5bf4d1de755cf312d810bf442a050fc0f786080411af5dd2fab91ec2875e5",
+        "m020_step3_10hz_ood_short_A2_s1337_g1": "9430135c5fb0006010a2fb36c28271402b2718d27f270b1bd1d39192b86af969"
+      }
+    }
+  }
+}
